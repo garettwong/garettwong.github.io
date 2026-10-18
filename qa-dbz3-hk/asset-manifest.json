@@ -1,0 +1,562 @@
+[
+  {
+    "path": "index.html",
+    "sha256": "28b4d62817f76601962d606047d3f857abf3e4f4fd583d462be846579204a37a",
+    "bytes": 1673
+  },
+  {
+    "path": "offline-worker.js",
+    "sha256": "a355a88e67cea5d5f837ee5846f676ab6e7090369fbd18ae5216753d5c1324f8",
+    "bytes": 8400
+  },
+  {
+    "path": "offline-assets.json",
+    "sha256": "fd24176dbbfe4521c6801b8280e56e31ba04e1370e86c3d7d230549bffc979bc",
+    "bytes": 72876
+  },
+  {
+    "path": "assets/index-home198-dbz3hk.js",
+    "sha256": "70997f4df8ada0631aa0b3f078845d7469ad09db461e15c1599815ec096bbbaf",
+    "bytes": 277149
+  },
+  {
+    "path": "game-thumbnails/dbz3-hk-title.png",
+    "sha256": "babe319578f742bde252c6944ff7d73aede53ff749d5d40090baefbc0148ce7c",
+    "bytes": 4831
+  },
+  {
+    "path": "dbz3-hk/controller-classic.css",
+    "sha256": "e41b83d33a322f99ee97e0d804cca8290f13578a2a25a75be785186f24cc9534",
+    "bytes": 6773
+  },
+  {
+    "path": "dbz3-hk/ct2-english-font.json",
+    "sha256": "20191e189e779d095cf729a5bc706c4f18bb20755ebf1396e012a9da841973e3",
+    "bytes": 55032
+  },
+  {
+    "path": "dbz3-hk/ct2-english.js",
+    "sha256": "eec15fe22a31dcef3c4d2941cec0e719e53ab4288635a0a5f61371672bfbf690",
+    "bytes": 6837
+  },
+  {
+    "path": "dbz3-hk/dbz-card-editor.css",
+    "sha256": "26f6d32cfe5af66de6a10e9617db1c7612389357f12e15abfcc538cbfeba2b96",
+    "bytes": 2216
+  },
+  {
+    "path": "dbz3-hk/dbz-card-editor.js",
+    "sha256": "6bfe1a4abc17e07dd995e370a366df760555474214242410727d832467c65c25",
+    "bytes": 14901
+  },
+  {
+    "path": "dbz3-hk/dbz-english-font.json",
+    "sha256": "5b20e6871354e5bc4969f2e16566e7530ce3a0d65bb92f4b1a166aa2f2938eeb",
+    "bytes": 14140
+  },
+  {
+    "path": "dbz3-hk/dbz-english.js",
+    "sha256": "15f60606b6fc32e9f9df5136e0e1d4bee8477518ada0ecca441379a378712df4",
+    "bytes": 3615
+  },
+  {
+    "path": "dbz3-hk/dbz-large-battle.js",
+    "sha256": "1d1ba9d5619d1a4b2f0c9b7b846e212027b89bc72d74174262a0b304f6d51bc7",
+    "bytes": 4296
+  },
+  {
+    "path": "dbz3-hk/dbz-skills.css",
+    "sha256": "ee6c0ee0ca362a62a5a92dc79a9bef530f25bfa3971322d703b664a8ccfdd1c2",
+    "bytes": 1286
+  },
+  {
+    "path": "dbz3-hk/dbz-skills.js",
+    "sha256": "d2c9822bd6de1559eb8a8087f0ab34e164555abfc2469b7e458bdc4656335032",
+    "bytes": 8216
+  },
+  {
+    "path": "dbz3-hk/dbz-source-english.js",
+    "sha256": "2de329cd8e232198d10dc18034df5b3c8a0fcb544bec7753e38a007cfce610d9",
+    "bytes": 5022
+  },
+  {
+    "path": "dbz3-hk/dbz-source-font.json",
+    "sha256": "b5cb9fb5dafe45dcf43c663360b1db4a297cf01c528a1404ecc11822d7dfb264",
+    "bytes": 68947
+  },
+  {
+    "path": "dbz3-hk/dbz3-hk-font.json",
+    "sha256": "d0f4cebdf0b693c6c4cb97f7524c4567b80e58c1de5a2fb34bfbd5a969bcfae0",
+    "bytes": 17458
+  },
+  {
+    "path": "dbz3-hk/dbz3-hk.js",
+    "sha256": "fa2c54691413cf7d3f46450db56ed981b790f265015891c36dcdbe4e80ec3f13",
+    "bytes": 4714
+  },
+  {
+    "path": "dbz3-hk/frame-source.js",
+    "sha256": "1d919bfe915a8a034bf0d8854fef2f77619fa7de838760c273ea54b7b2d6dfbf",
+    "bytes": 2750
+  },
+  {
+    "path": "dbz3-hk/gamepad-controls.css",
+    "sha256": "d6f73fb43a884b0af5ee5920217f8ec6158c0c3aaf07d224db4306d3c4314adb",
+    "bytes": 1994
+  },
+  {
+    "path": "dbz3-hk/gamepad-controls.js",
+    "sha256": "f3465d8ce0c6177cab409b9094ab93e5e1ea1653641ae8eafcbda087b8a24dec",
+    "bytes": 8622
+  },
+  {
+    "path": "dbz3-hk/index.html",
+    "sha256": "d179667c49a7e36a5c4de0af572fbd971328788f7349d376b19790517534499b",
+    "bytes": 4910
+  },
+  {
+    "path": "dbz3-hk/offline-assets.json",
+    "sha256": "c1fd8104d79dd3e45aea0fc87d2816b667b8bd51b7300c63b7b36d60bd36a464",
+    "bytes": 82481
+  },
+  {
+    "path": "dbz3-hk/offline-worker.js",
+    "sha256": "c201aa39d63d9066d78caf39b14f9d0f3eb3c895e7d5216895530d52048928be",
+    "bytes": 3994
+  },
+  {
+    "path": "dbz3-hk/pack-draw.js",
+    "sha256": "05df02d5a08826f963ed1e25fe1b0b65599eb2c22cbee403ec9f7ef9071ffe28",
+    "bytes": 5077
+  },
+  {
+    "path": "dbz3-hk/pack-effects.js",
+    "sha256": "69fb873031b5117cb37787139da0246e9b83e014fe6fefd5a9890c5c37b6a3f2",
+    "bytes": 7270
+  },
+  {
+    "path": "dbz3-hk/pack-engine.js",
+    "sha256": "6a0097bc4735fdb06ce7648d2ddb6702e7ed0ddfcc2c0fff22935a564d81e51e",
+    "bytes": 17179
+  },
+  {
+    "path": "dbz3-hk/pack-map.js",
+    "sha256": "632a22f6f05cc006d1d0e15b4a4789f59d78c77df14784bbe19bf9784f30c261",
+    "bytes": 6405
+  },
+  {
+    "path": "dbz3-hk/pack-match.js",
+    "sha256": "560eaea721c7e84f40e2e2fe5475c8e065204631f0bd46713914ecf99a88c828",
+    "bytes": 13923
+  },
+  {
+    "path": "dbz3-hk/pack-scenery.js",
+    "sha256": "f14226f91ffc4ce590b88c347cb311ddbb802e81ed816f2f76659659538dd5e3",
+    "bytes": 5931
+  },
+  {
+    "path": "dbz3-hk/pack-ui.js",
+    "sha256": "645efeec86326608986246560a8bc3656e21726f7f6aabaa7d88ed4020862601",
+    "bytes": 16557
+  },
+  {
+    "path": "dbz3-hk/pack-worker.js",
+    "sha256": "ee28da86bacfc19604d7ec7884bd117350530253084773b24d58dcc138f2eb3f",
+    "bytes": 1841
+  },
+  {
+    "path": "dbz3-hk/player-runtime.js",
+    "sha256": "cd0b3ad9f60613eb8079436189a83c28dd8068a5d8db427ce17d63c3e55f29cf",
+    "bytes": 23133
+  },
+  {
+    "path": "dbz3-hk/player.html",
+    "sha256": "6be2b73b0b3db2ba5f2216b6c2b880094e67e4b8c95c2583bd9aaa0548f08e46",
+    "bytes": 12730
+  },
+  {
+    "path": "dbz3-hk/power-player.js",
+    "sha256": "95ed438cc0f2c77aaf76c3a48dd4384c8e754feba3eae9105b43bebab35aa5cb",
+    "bytes": 8547
+  },
+  {
+    "path": "dbz3-hk/standard-player.js",
+    "sha256": "565ce7fade09084877f34b6406e8d1264a915145f9d78721a0b48c30f18f8345",
+    "bytes": 5524
+  },
+  {
+    "path": "dbz3-hk/touch-controls.js",
+    "sha256": "6462ba9ac453e6d8c1f73fd4c7dea6f0cd0e5271a57ca530f727db5fc3bc063c",
+    "bytes": 8058
+  },
+  {
+    "path": "dbz3-hk/games/DBZ3_HK_UI_Z_Cards.nes",
+    "sha256": "ca4f0f1a08563dbce9f6dc765344e0509eb26a01822fece86a19327675c2be49",
+    "bytes": 1048608
+  },
+  {
+    "path": "dbz3-hk/power-core/audio-output.js",
+    "sha256": "3c6e4b2bf0a15f32096f89bf0854f78cc5d318e1f7cc4765c992c5d5cf2114da",
+    "bytes": 2426
+  },
+  {
+    "path": "dbz3-hk/power-core/audio.js",
+    "sha256": "e954b979299d6b0d05ba412af7d323f15f143f7f74d75f7f0d742b9235a34cff",
+    "bytes": 1077
+  },
+  {
+    "path": "dbz3-hk/power-core/bombs.js",
+    "sha256": "5ccdce44a435ee2ca00e6fa9ed0a3185c0b6d20441020bbb6e2500b63a5e1c05",
+    "bytes": 1736
+  },
+  {
+    "path": "dbz3-hk/power-core/bullets.js",
+    "sha256": "6be4bdcbc20d41bd8c4d95b370101da89874366fe9ad4d3a39e060972bc7be1b",
+    "bytes": 1626
+  },
+  {
+    "path": "dbz3-hk/power-core/chaos.js",
+    "sha256": "4013c9930a71dcf2129ac9580376389fc883f3610f9fee54c43a25479ca24f34",
+    "bytes": 18917
+  },
+  {
+    "path": "dbz3-hk/power-core/contra.js",
+    "sha256": "e8dbb2f0bde132c9a207d3bfe35749c4691cdebec18d9836112d8f409f084f98",
+    "bytes": 2769
+  },
+  {
+    "path": "dbz3-hk/power-core/hazards.js",
+    "sha256": "6d6ea533e5917e9f4bc49245f40089a8d1a360a0ee03220d8df0e0b45b0b6301",
+    "bytes": 2961
+  },
+  {
+    "path": "dbz3-hk/power-core/LICENSE",
+    "sha256": "530136cec696ac1fcdeb792a77472cb273f9f814ad0ed795dccdc95db7423e0a",
+    "bytes": 10758
+  },
+  {
+    "path": "dbz3-hk/power-core/native-supplies.js",
+    "sha256": "8ed1f2a1e34d99023e088f5f28edd7393d00e84b4fa61cf64af2366e1b6fecbf",
+    "bytes": 3709
+  },
+  {
+    "path": "dbz3-hk/power-core/r-progress.js",
+    "sha256": "112512d916a0792a5d3e4f90d1ffb74d5d697b131615d64b72e24ce2b79bc5e4",
+    "bytes": 1333
+  },
+  {
+    "path": "dbz3-hk/power-core/r-supplies.js",
+    "sha256": "a6f52ef36c1a999bb86829338d4df0bdd83efdaef6fd995e78b2217bb70b1e05",
+    "bytes": 3005
+  },
+  {
+    "path": "dbz3-hk/power-core/rounds.js",
+    "sha256": "e24a0f79f077a42d72b05e83eb05005c634a82f2ef0dbef81d24d11efc9881f0",
+    "bytes": 2322
+  },
+  {
+    "path": "dbz3-hk/power-core/shield.js",
+    "sha256": "9470f19093933867b3ceb283197c1f4c92ca4646233057cae9ebcee9270a7569",
+    "bytes": 1689
+  },
+  {
+    "path": "dbz3-hk/power-core/water-input.js",
+    "sha256": "380d371b6c915be2362e8ecc4352c56cf211db3def63834076cc4f6822813db5",
+    "bytes": 461
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser.d.ts",
+    "sha256": "bcf7ef4f508930dcd19037cf51b799c41bd523e0d892364e7d70954d2e52bb79",
+    "bytes": 1776
+  },
+  {
+    "path": "dbz3-hk/power-core/src/controller.d.ts",
+    "sha256": "b1ff7556961a4a984cb91c3a6d77727215859b49754605e1ce66a3e65ff06906",
+    "bytes": 1102
+  },
+  {
+    "path": "dbz3-hk/power-core/src/controller.js",
+    "sha256": "195631f7e73678d94a55fda2bf04af64ce773bcaa96575dcb692219ddf13f46f",
+    "bytes": 2384
+  },
+  {
+    "path": "dbz3-hk/power-core/src/cpu.js",
+    "sha256": "efbc3071930c51e2c941f26303aee8d4807733709009d605089b71b380c4211f",
+    "bytes": 101946
+  },
+  {
+    "path": "dbz3-hk/power-core/src/gamegenie.d.ts",
+    "sha256": "9c4fc3e03aa6d14942ac272fe7349674b20fadc1a8707ec797d05f7b118e5802",
+    "bytes": 740
+  },
+  {
+    "path": "dbz3-hk/power-core/src/gamegenie.js",
+    "sha256": "b8ca28be7c4953b32f0540b9020ccec90492854d39212095f885c1ca412b4a63",
+    "bytes": 3888
+  },
+  {
+    "path": "dbz3-hk/power-core/src/index.js",
+    "sha256": "0531f69c4e9e2973bdcdc89bf3ad6e6dfa3257572f8e7eccd405fa158cc3a1a7",
+    "bytes": 201
+  },
+  {
+    "path": "dbz3-hk/power-core/src/nes.d.ts",
+    "sha256": "552985050ec36973d3aa6de360ebf75e75410f0c0ea392b86c57f80440a2b383",
+    "bytes": 1099
+  },
+  {
+    "path": "dbz3-hk/power-core/src/nes.js",
+    "sha256": "08119b28aa390992806a88cb4dc5aa467e6d39fdd3cc2cb11fdb22a5d4f5dc7b",
+    "bytes": 5325
+  },
+  {
+    "path": "dbz3-hk/power-core/src/rom.js",
+    "sha256": "b37ac6a53b1152fef9ca82b2e3ea57a165664697d1babb3a14214dc964834866",
+    "bytes": 8112
+  },
+  {
+    "path": "dbz3-hk/power-core/src/tile.js",
+    "sha256": "a44c370cfde874e0abb944fe4a43972458286b95c9f9286b9686c207a95fa5ac",
+    "bytes": 4017
+  },
+  {
+    "path": "dbz3-hk/power-core/src/utils.js",
+    "sha256": "3e97884bae801319ac802378ace60591f489dec533aec2e26663685ab08f378c",
+    "bytes": 1154
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser/frame-timer.js",
+    "sha256": "13a317466620676319cb3b13404bef1d0afd82aecb640a23ee5c111f7dfca522",
+    "bytes": 2213
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser/gamepad.js",
+    "sha256": "7393cb6852e130df59a4306b620e7b03c3e57af3256fdfe5cdc3eb3190975e23",
+    "bytes": 5856
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser/index.js",
+    "sha256": "8b73d239c03182a62b46bc08c73d39a639d4aedab30369af4e30299eb2291358",
+    "bytes": 5315
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser/keyboard.js",
+    "sha256": "01509494241616947444e6b9bc9952a182a1942212f5cbe42b1b5fa8f1e51ece",
+    "bytes": 2165
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser/screen.js",
+    "sha256": "98c9ec59977bc257abfde3db94851a92be6a5b448367a71eff5273b47abecca5",
+    "bytes": 3184
+  },
+  {
+    "path": "dbz3-hk/power-core/src/browser/speakers.js",
+    "sha256": "6f4ef14f0aaa1c59e204355765fa948f6b91540018f19c13427cf834966e4866",
+    "bytes": 5976
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/index.js",
+    "sha256": "603625a0402eec5a4d649b9bce36638d261893d724b5904f9fd8927df786d389",
+    "bytes": 1147
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper0.js",
+    "sha256": "16cc0ce0a9db679d91756476c9b922ce1472f4a835907b5a36423ba1934a76a7",
+    "bytes": 19154
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper1.js",
+    "sha256": "4a9bf2fe36ceb428468ffbb805f12b1285d48d2fe1d5baac432a4f21b1bac9a3",
+    "bytes": 7596
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper11.js",
+    "sha256": "55e9dac59c012f8760a9b2406d2939b45df8e8f2a1fa9d0b12264677a6239f37",
+    "bytes": 1089
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper118.js",
+    "sha256": "2dc43359822d4d9d5cbd0d2fe77470e128d49572ae3783571d754cdf12487c36",
+    "bytes": 3432
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper119.js",
+    "sha256": "c6630461de528d7c9bc2cfccb7d5376538958ebf5c5785f3d3e507330d8394a4",
+    "bytes": 7557
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper140.js",
+    "sha256": "58dc11fe83607d5326b6ddf9e8a7ba097daa57ddc58e559a328c632081f6ed5b",
+    "bytes": 859
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper180.js",
+    "sha256": "84130258171496e1eef9bcfd81133abd10243b61ecff8a6f45b412b28cbe608b",
+    "bytes": 1215
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper2.js",
+    "sha256": "7043eb84393af01962ec16ebf0c7bd2ef2e427c38e0ffeecea77ea6b5644206a",
+    "bytes": 1129
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper240.js",
+    "sha256": "459d3f6348800997b2d47c71c4469ae0f0671b69a1cd7b407a588bd8e4d0c81c",
+    "bytes": 799
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper241.js",
+    "sha256": "313ab7503bc802fc6a8fd646e57f0d169586f5271e73f6161d75d6d468105fe5",
+    "bytes": 634
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper3.js",
+    "sha256": "2db7add36ec5db614895fbf2282e7a8c3828644977feea5a28743f8ff142343a",
+    "bytes": 809
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper34.js",
+    "sha256": "07268a4115ec372a706dff4ae59c853d30df3cb9fe3e5bb9c5ac4bea70548c58",
+    "bytes": 678
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper38.js",
+    "sha256": "d4f5629e43d79a5788f83930a1f9f3ff31614f00d8b490e53d17d973bb22b459",
+    "bytes": 778
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper4.js",
+    "sha256": "ad3a6f506d300808bb7f2cffe6b7bcdab9193aaf07bead1643d17e11f66aadab",
+    "bytes": 7329
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper5.js",
+    "sha256": "6ac5f47d9313726de16d7f9fee3919ba028e0498edf14d90beae348a4cb7ad4f",
+    "bytes": 42111
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper66.js",
+    "sha256": "e057ee195f834cea4ba2c2c66506436b500ff384d65c43fb333ce49a0178cf73",
+    "bytes": 817
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper7.js",
+    "sha256": "6e9aa39d260a3483b8b157ca0e13c1000fcccf6683e422418f50bc82942ae84f",
+    "bytes": 1184
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper71.js",
+    "sha256": "52ccba23f5090bd6473b186c1b3a8dfad7bf8e241e3a06be1961dd3068c50173",
+    "bytes": 1500
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper79.js",
+    "sha256": "80a0a77730ee0d83d4a635fab11a02c0db55923f7db6cc31ccdf1ea576659e9a",
+    "bytes": 1087
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper9.js",
+    "sha256": "eebba4b5ac0eab3dff4fc141439efa8b5a7f9b43c36ba67f3829eab9e4c97cfb",
+    "bytes": 5537
+  },
+  {
+    "path": "dbz3-hk/power-core/src/mappers/mapper94.js",
+    "sha256": "d99e43da3e1ee7e147446ba63a944e23ac3adae73e857188fafc942b9c03a345",
+    "bytes": 1127
+  },
+  {
+    "path": "dbz3-hk/power-core/src/papu/channel-dm.js",
+    "sha256": "6558a04121700ac048d41ce67b475067bde610743480d560b2c8625ad6a2e526",
+    "bytes": 6755
+  },
+  {
+    "path": "dbz3-hk/power-core/src/papu/channel-noise.js",
+    "sha256": "738c93f713c6f109adecba1b1eb8f71c1520c389a9b65ad954646aaf55ad48f2",
+    "bytes": 3457
+  },
+  {
+    "path": "dbz3-hk/power-core/src/papu/channel-square.js",
+    "sha256": "6898c7a422ee4f7eddc3f220d340967b9d62915962ffabfc629860909b18205e",
+    "bytes": 5593
+  },
+  {
+    "path": "dbz3-hk/power-core/src/papu/channel-triangle.js",
+    "sha256": "c5a820f87e5966c9c1b7499ff27c521e577493d5b2976086b8aedfea2eec7566",
+    "bytes": 3480
+  },
+  {
+    "path": "dbz3-hk/power-core/src/papu/index.js",
+    "sha256": "cee32db923400c429d8a662594b5bae1e50ef971841ab8875b31c89ebe616ebd",
+    "bytes": 30300
+  },
+  {
+    "path": "dbz3-hk/power-core/src/ppu/index.js",
+    "sha256": "b08bdebac1992572fc005d565af31bf907c14f8f8d66381ab1e3e6536cc12920",
+    "bytes": 80892
+  },
+  {
+    "path": "dbz3-hk/power-core/src/ppu/nametable.js",
+    "sha256": "c1e74842d1eb1c5a0627af773b250ac19ed39ad6acd1400e14ee4d32d1f3ce30",
+    "bytes": 1170
+  },
+  {
+    "path": "dbz3-hk/power-core/src/ppu/palette-table.js",
+    "sha256": "bc1ec96b6bc451f3b2290d0d9f1226a1a7ee2fc3b6c9c704ebe2287ac4ad048f",
+    "bytes": 6658
+  },
+  {
+    "path": "dbz3-hk/emulator/data/emulator.min.css",
+    "sha256": "16406c60b2dc3b04ae9b115e308613e6f567a0cc7068e21d9d0c1e5030fb395e",
+    "bytes": 25630
+  },
+  {
+    "path": "dbz3-hk/emulator/data/emulator.min.js",
+    "sha256": "a8432308a36872344b6ae79a2d2ca5e98a4af72822eb6109bfd26a098b260b42",
+    "bytes": 426350
+  },
+  {
+    "path": "dbz3-hk/emulator/data/loader.js",
+    "sha256": "69e0903bf1e2f62ced78895e7e511fa26e11316f7eb734925c35e919ba1287b2",
+    "bytes": 7594
+  },
+  {
+    "path": "dbz3-hk/emulator/data/version.json",
+    "sha256": "d8991427000a96fb97daefdb62178071e9bbff911760706148e584ae8d69f9e7",
+    "bytes": 126
+  },
+  {
+    "path": "dbz3-hk/emulator/data/compression/extract7z.js",
+    "sha256": "4ac9933b995a516cb6b3ca4027db860278372a20c21c405d93ceb1998498853a",
+    "bytes": 280155
+  },
+  {
+    "path": "dbz3-hk/emulator/data/compression/extractzip.js",
+    "sha256": "3cc825428724213acd43d30552a78008e0869b2326de17dee240dbff9ee2f629",
+    "bytes": 196199
+  },
+  {
+    "path": "dbz3-hk/emulator/data/compression/libunrar.js",
+    "sha256": "bc35b98ec95020ec047f4762de3e66629741eee3826022195498d2a1e0fc102c",
+    "bytes": 66684
+  },
+  {
+    "path": "dbz3-hk/emulator/data/compression/libunrar.wasm",
+    "sha256": "e4ea9bd0b13a9767916b424469e30205f47f267ecd9125ed56fb9ff0b9bc1b58",
+    "bytes": 173799
+  },
+  {
+    "path": "dbz3-hk/emulator/data/cores/nestopia-legacy-wasm.data",
+    "sha256": "d3b1e6d3f0abd55a174d666303e51e06a208c257207ebeb734982a32595e1ac7",
+    "bytes": 1218931
+  },
+  {
+    "path": "dbz3-hk/emulator/data/cores/nestopia-wasm.data",
+    "sha256": "051de1b67a5b582b8a1bac6b99471d4f9f883ce3b3603d00330c1a066e546375",
+    "bytes": 1219547
+  },
+  {
+    "path": "dbz3-hk/emulator/data/cores/reports/nestopia.json",
+    "sha256": "b85bf8f126f0f0a08ee4fac3e0d358c32da5a5db918b4bee4bd610dd445dc5ef",
+    "bytes": 122
+  }
+]

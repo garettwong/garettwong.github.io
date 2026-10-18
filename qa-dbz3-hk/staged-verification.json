@@ -1,0 +1,24 @@
+{
+  "url": "http://127.0.0.1:8794",
+  "cartridge_in_main_library": true,
+  "existing_dbz2_cartridge_preserved": true,
+  "home_to_game": true,
+  "chinese_menu": [
+    "移動",
+    "道具",
+    "自動設定",
+    "選單",
+    "隊伍編排",
+    "角色能力",
+    "地圖",
+    "儲存",
+    "說明"
+  ],
+  "touch_A_opens_item": true,
+  "state_roundtrip_identical": true,
+  "no_horizontal_overflow": true,
+  "controller_adapter": true,
+  "errors": [],
+  "http_errors": [],
+  "physical_iphone_tested": false
+}

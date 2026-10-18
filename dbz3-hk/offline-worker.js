@@ -1,0 +1,58 @@
+/* Cache app files only. ROMs and saves remain in separate device databases. */
+
+const SHELL='nes-dream-shell-v1';let preparing=null,paused=false;
+
+async function notify(message){for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({channel:'nes-offline',...message});}
+
+const allowed=url=>url.origin===self.location.origin&&!url.pathname.startsWith('/dbz3-hk/api/')&&!url.pathname.includes('/dbz3-hk/auth/');
+
+async function put(cache,url){const response=await fetch(url,{cache:'reload'});if(!response.ok||!allowed(new URL(response.url)))throw new Error('Cannot cache '+url);const stored=response.redirected?new Response(await response.clone().arrayBuffer(),{status:response.status,statusText:response.statusText,headers:response.headers}):response.clone();await cache.put(url,stored);return response;}
+
+async function prepare(){
+
+ const cache=await caches.open(SHELL),manifest=await fetch('/dbz3-hk/offline-assets.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Asset list unavailable');return r.json();});
+
+ const assets=new Set(manifest.assets),root=await put(cache,'/dbz3-hk/'),html=await root.text();
+
+ for(const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)){const url=new URL(match[1],self.location.origin);if(allowed(url)&&/\.(?:js|css|woff2?)(?:$|\?)/.test(url.href))assets.add(url.pathname+url.search);}
+
+ const saved=await cache.match('/dbz3-hk/__offline-version');if(saved&&await saved.text()===manifest.version){await notify({type:'ready'});return;}
+
+ let done=0;for(const url of assets){if(paused){await notify({type:'paused'});return;}await put(cache,url);done++;if(done%8===0)await notify({type:'progress',done,total:assets.size});}
+
+ await cache.put('/dbz3-hk/__offline-version',new Response(manifest.version));await notify({type:'ready'});
+
+}
+
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+
+self.addEventListener('message',event=>{if(event.data?.type==='pause-offline'){paused=true;return;}if(event.data?.type!=='prepare-offline')return;paused=false;if(!preparing)preparing=prepare().catch(async()=>{await notify({type:'error'});}).finally(()=>{preparing=null;});event.waitUntil(preparing);});
+// Never wait for a stalled connection before opening an already cached player.
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||!allowed(url)||url.pathname==='/dbz3-hk/offline-worker.js'||url.pathname==='/dbz3-hk/offline-assets.json')return;
+ event.respondWith((async()=>{
+  let cache;try{cache=await caches.open(SHELL);}catch{return fetch(request);}
+  const navigation=request.mode==='navigate';
+  let cached=await cache.match(request);
+  if(!cached&&navigation&&url.pathname==='/dbz3-hk/')cached=await cache.match('/dbz3-hk/');
+  const immutable=/^\/assets\/.*-[\w-]+\.(?:js|css)$/.test(url.pathname)||/^\/packs\/playback\//.test(url.pathname)||/^\/emulator\//.test(url.pathname);
+  if(cached&&immutable)return cached;
+  const network=fetch(request).then(response=>{
+   if(response.ok&&!response.redirected&&(navigation||/\.(?:js|css|json|webmanifest|png|webp|svg|woff2?|wasm|data|html|ttf)$/.test(url.pathname))){
+    const writes=[cache.put(request,response.clone())];
+    if(navigation&&url.pathname==='/dbz3-hk/')writes.push(cache.put('/dbz3-hk/',response.clone()));
+    event.waitUntil(Promise.all(writes).catch(()=>{}));
+   }
+   return response.ok||!cached?response:cached;
+  }).catch(error=>{if(cached)return cached;throw error;});
+  if(!cached)return network;
+  // Refresh in the background even when the cached page wins the deadline.
+  event.waitUntil(network.then(()=>{}).catch(()=>{}));
+  let timer;
+  try{return await Promise.race([network,new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),1200);})]);}
+  finally{clearTimeout(timer);}
+ })());
+});
