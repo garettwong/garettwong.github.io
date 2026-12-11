@@ -12,10 +12,10 @@ export function waterInput(nes){
 import {createAudioOutput} from './power-core/audio-output.js?v=82';
 import {createShield} from './power-core/shield.js?v=66';
 import {createRounds} from './power-core/rounds.js?v=66';
-import {createChaos} from './power-core/chaos.js?v=67';
+import {createChaos} from './power-core/chaos.js?v=199-contra';
 import {createHazards} from './power-core/hazards.js?v=66';
 import {attachRProgress,drawRIndicator} from './power-core/r-progress.js?v=47';
-import {createSupplies,rCount} from './power-core/native-supplies.js?v=66';
+import {createSupplies,rCount} from './power-core/native-supplies.js?v=199-contra';
 import {drawProjectiles} from './power-core/bullets.js';
 import {attachBombCollisions} from './power-core/bombs.js?v=66';
 import {NES,Controller} from './power-core/src/index.js';

@@ -26,7 +26,7 @@ async function prepare(){
 
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 
-// Player162: update cached home only after its current dependencies are ready.
+// Release 199: update cached home only after its current dependencies are ready.
 // No game/save database access and no navigation of an active player.
 async function refreshHomeShell(){
  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),8000);

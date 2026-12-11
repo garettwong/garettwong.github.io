@@ -201,7 +201,7 @@
    specialGame=specialGames[game.id]||null;document.body.classList.toggle("special-enabled",!!specialGame);showSpecialMode();
 
    if((await import("/power-core/contra.js?v=67")).isPowerRom(game.id)){
-    const {startPowerPlayer}=await import("/power-player.js?v=120");
+    const {startPowerPlayer}=await import("/power-player.js?v=199-contra");
     await startPowerPlayer(game,(type,extra)=>{if(type==="started"){started=true;}send(type,extra);});if(d.diagnostics)setInterval(()=>send('diagnostics',{value:{sampledAt:performance.now(),coreFrame:window.EJS_emulator.gameManager.getFrameNum(),audio:window.EJS_emulator.gameManager.getAudioInfo()}}),1000);return;
    }
 

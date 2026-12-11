@@ -1,6 +1,6 @@
 // Native enemy slots, graphics, damage, explosions and winged R collection.
 // Keep four free slots for the stage's own enemies and bullets.
-export const DENSITIES={zero:{interval:1,cap:0},more:{interval:360,cap:2},much:{interval:180,cap:4},lots:{interval:75,cap:6},crazy:{interval:40,cap:8}};
+export const DENSITIES={zero:{interval:1,cap:0},more:{interval:360,cap:2},much:{interval:180,cap:4},lots:{interval:75,cap:6},crazy:{interval:40,cap:8},extreme:{interval:30,cap:10},maximum:{interval:22,cap:12}};
 const properties={0:[0x82,0x22,1],2:[0x0f,0x32,0xf0],3:[0x0b,0x32,1],7:[0x8f,0x30,8]};
 export const rCount=m=>m[0x7e6]+256*m[0x7e8]+65536*m[0x7ea];
 export function spawnNative(m,type,x,y,slot){
@@ -35,7 +35,7 @@ export function createSupplies(nes,density='more',seed=Date.now()){
   for(const r of state.pending){if(m[0x41])r.y+=m[0x68];else r.x-=m[0x68];}
   state.pending=state.pending.filter(r=>r.x>=8&&r.x<248&&r.y>=8&&r.y<224);
   let free=freeSlots(m);
-  if(state.pending.length&&free.length>2){const r=state.pending.shift(),slot=free.shift();spawnNative(m,0,r.x,r.y,slot);state.tracked.push({slot,type:0});}
+  if(state.pending.length&&free.length>(state.density==="extreme"||state.density==="maximum"?4:2)){const r=state.pending.shift(),slot=free.shift();spawnNative(m,0,r.x,r.y,slot);state.tracked.push({slot,type:0});}
   const cfg=DENSITIES[state.density];if(state.frame++%cfg.interval||state.tracked.length>=cfg.cap||free.length<=4)return;
   const type=3,x=48+Math.floor(random()*160),y=40+Math.floor(random()*100);
   const slot=free[0];if(spawnNative(m,type,x,y,slot))state.tracked.push({slot,type});
