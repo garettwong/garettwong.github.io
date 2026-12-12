@@ -1,0 +1,49 @@
+/* This stylesheet is linked only from the illustrated edition. */
+.hd-shell .dream-app.focus-play{padding-inline-start:env(safe-area-inset-left);padding-inline-end:env(safe-area-inset-right)}
+body.hd-shell,body.hd-player{background:#080e19;color:#f9edd9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.hd-shell .es28-entry .play-heading{padding:6px 12px 7px;gap:4px 8px;background:linear-gradient(125deg,#172134,#0c1424);border-bottom:1px solid #39445b}
+.hd-shell .es28-entry .play-heading h1{font-size:16px;letter-spacing:-.2px;font-weight:750;color:#ffe7ba}
+.hd-shell .play-heading .control-button{background:#1a2a42;color:#fff7e8;border:1px solid #425773;border-radius:9px;min-height:38px;font-size:13px;padding:7px 11px}
+.hd-shell .play-heading .text-button{color:#ffce83;font-size:13px}
+.hd-shell .es28-identity[data-verified=true]{display:none}
+.hd-shell .play-mode{font-family:inherit;font-size:12px;color:#c0d2ed;background:#0b1220;padding:4px 12px}
+.hd-shell .play-mode span:first-child{color:#ffcf88}
+.hd-shell .play-mode span:last-child{font-variant-numeric:tabular-nums}
+body.hd-player{padding-top:31px!important}
+.hd-player #controller-status{font-size:11px;border:0;top:0;right:6px;background:transparent;color:#9cacbf;letter-spacing:.05px}
+.hd-player #game:has(.ejs_start_button){position:relative;background:#070916}
+.hd-player #game .ejs_start_button{position:absolute!important;top:auto!important;bottom:max(10%,28px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;display:flex;align-items:center;justify-content:center;color:#190f07!important;border-radius:10px!important;letter-spacing:1.2px;background:linear-gradient(180deg,#ffe2a0,#f6ad44)!important;box-shadow:0 3px 0 #a85716,0 6px 24px #0009!important;border:1px solid #fff0c2!important;min-height:52px!important;min-width:190px!important;margin:0!important;font:800 17px/1 system-ui!important;text-shadow:none!important}
+.hd-player #game:has(.ejs_start_button) .ejs_game::before{content:'';position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#090d1800 52%,#090d18 88%),url(/packs/dbz2-hd-title.webp) center 18%/cover no-repeat}
+.hd-player.touch-ready #touch-controls{border:1px solid #354866;border-top:2px solid #667893;box-shadow:inset 0 1px #d1e0f42b,0 0 25px #020611;isolation:isolate;position:relative;background:linear-gradient(150deg,#1e2c44 0,#0d1628 65%,#19233b);border-radius:20px 20px 0 0}
+.hd-player.touch-ready #touch-controls::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1;background:url(/packs/dbz2-hd-space.webp) center/cover;opacity:.32}
+.hd-player .pad-outline path{fill:#17263d;stroke:#96a8c6;stroke-width:4.5}
+.hd-player .pad-cross span{color:#d6e5ff;filter:none}
+.hd-player .pad-cross span.pressed{background:#f9bc5730;color:#ffce82}
+.hd-player .pad-cross i{background:radial-gradient(circle at 50% 55%,#16233d,#081225);box-shadow:inset 0 2px 5px #0009,0 1px 1px #b7d8ff59}
+.hd-player #touch-controls .ab button[data-code]{font-family:inherit;font-weight:800;border:2px solid #ffac82;background:radial-gradient(circle at 48% 75%,#ff6f49,#d63b23 74%);box-shadow:0 0 0 4px #271927,0 0 0 6px #a16954,0 6px 0 5px #050813,inset 0 2px 4px #ffc2998c}
+.hd-player #touch-controls .ab button[data-code="0"]{border-color:#ffd892;background:radial-gradient(circle at 48% 75%,#ffa944,#d6641c 74%)}
+.hd-player.rapid-locks #touch-controls .ab button.lock-button:not(.locked){border:1px solid #597292;border-radius:14px;box-shadow:0 3px #060e1c;background:linear-gradient(#2c425f,#192944);color:#cfdfff;height:44px;min-height:44px;font-weight:650}
+.hd-player #touch-controls .special-row button,.hd-player #touch-controls .special-row #special-button,.hd-player #touch-controls .system-buttons button{background:linear-gradient(#203450,#14223b);color:#e4ecfc;box-shadow:0 3px 0 #080e19;border:1px solid #506581;border-radius:10px;font-weight:700;font-family:inherit}
+.hd-player #touch-controls .system-buttons button[data-code]{background:#111e34;color:#ffdda0;border-color:#a1814e;border-radius:24px;font-size:13px!important}
+.hd-player #touch-controls .system-buttons button[data-action=save-menu]{color:#ffd68d;border-color:#b69053}
+.hd-player #touch-controls button:active{filter:brightness(1.3)}
+@media(orientation:portrait) {
+ .hd-player.special-enabled.touch-ready #game{max-height:calc(100dvh - 345px);width:min(100%,calc((100dvh - 345px)*var(--game-aspect,1.3333)))}
+ .hd-player #game:has(.ejs_start_button) .ejs_game::before{background-size:100% 100%,100% auto;background-position:center,center 22%}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .hd-shell .es28-entry .play-heading,.hd-shell .es28-entry.focus-play .play-heading{flex-wrap:nowrap;gap:8px;padding:2px 10px}
+ .hd-shell .es28-entry .play-heading h1,.hd-shell .es28-entry.focus-play .play-heading h1{flex:0 1 auto;order:0;font-size:14px;margin:0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hd-shell .es28-entry .play-heading button{min-height:38px;flex-shrink:0;margin:0;font-size:12px}
+ .hd-shell .focus-play .play-mode{display:none}
+ body.hd-player{padding-top:0!important}
+ .hd-player #controller-status{display:none}
+ .hd-player #game:has(.ejs_start_button) .ejs_game::before{background-size:100% 100%,auto 125%;background-position:center,center 52%}
+ .hd-player.touch-ready #touch-controls{border-radius:16px}
+ .hd-player.rapid-locks.touch-ready #touch-controls{grid-template-rows:minmax(100px,1fr) 110px 42px 44px;padding:6px;gap:4px}
+ .hd-player #touch-controls .system-buttons button{min-height:38px!important}
+}
+@media(orientation:landscape) and (max-height:340px){
+ .hd-player.rapid-locks.touch-ready #touch-controls{grid-template-rows:minmax(85px,1fr) 96px 36px 36px;--direction-size:32px;gap:2px;padding:3px}
+ .hd-player #touch-controls .special-row button{min-height:32px!important;padding:3px 7px}
+}

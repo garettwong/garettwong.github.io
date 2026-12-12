@@ -1,0 +1,695 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dragon Ball Z II · Continuous Wave HD</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080a10;color:#e8ebf3;font:16px Arial,sans-serif}#game{width:100%;height:100%}#status{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}#art-layer{position:absolute;pointer-events:none;z-index:2;display:none}.ejs_menu_bar,.ejs_virtualGamepad{z-index:5!important}
+
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}#game{width:100%;height:100%;min-height:0;position:relative}.ejs_virtualGamepad_parent{display:none!important}#touch-controls{display:none}body.touch-ready #game{flex:none;width:min(100%,calc((100dvh - 208px)*var(--game-aspect,1.333333)));height:auto;aspect-ratio:var(--game-aspect,1.333333)}body.touch-ready #touch-controls{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:140px 48px;gap:4px 20px;width:min(100%,540px);height:200px;flex:none;padding:6px 18px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}#touch-controls button{color:#eee;background:#292e3c;border:2px solid #677082;touch-action:none;user-select:none;-webkit-user-select:none;font-size:22px;font-weight:700;min-width:44px;min-height:44px}#touch-controls button.pressed{background:#ff684f;color:#111}.dpad{display:grid;grid-template:repeat(3,44px)/repeat(3,44px);align-self:center;justify-self:start}.dpad button{border-radius:5px}.dpad [data-code="4"]{grid-area:1/2}.dpad [data-code="6"]{grid-area:2/1}.dpad [data-code="7"]{grid-area:2/3}.dpad [data-code="5"]{grid-area:3/2}.ab{display:flex;align-items:center;justify-content:flex-end;gap:14px}.ab button{width:62px;height:62px;border-radius:50%;font-size:30px!important}.system-buttons{grid-column:1/3;display:flex;align-items:center;justify-content:center;gap:16px}.system-buttons button{font-size:14px!important;border-radius:7px;padding:4px 12px}body.touch-ready{justify-content:flex-start;padding-top:8px;box-sizing:border-box}body.touch-ready #touch-controls{flex:1;height:auto;min-height:200px;grid-template-rows:minmax(140px,1fr) 48px;padding-bottom:16px}@media(orientation:landscape) and (max-height:520px){body.touch-ready{flex-direction:row}body.touch-ready #game{width:calc(100% - 220px);height:min(100%,calc((100vw - 220px)/var(--game-aspect,1.333333)));aspect-ratio:var(--game-aspect,1.333333)}body.touch-ready #touch-controls{width:210px;height:100%;grid-template-columns:1fr;grid-template-rows:140px 70px 44px;padding:8px;gap:2px}.system-buttons{grid-column:1}.dpad{justify-self:center}.ab{justify-content:center}}
+
+
+/* Mid-sized eight-way pad. Each corner sends two real NES directions. */
+body.touch-ready #touch-controls{--direction-size:54px;grid-template-columns:auto 1fr;grid-template-rows:minmax(162px,1fr) 48px;gap:4px 12px;padding:6px 12px 16px;min-height:236px}
+.dpad{grid-template:repeat(3,var(--direction-size,54px))/repeat(3,var(--direction-size,54px));gap:0}
+.dpad button{font-size:25px!important}.dpad .diagonal{background:#1d2230;color:#aeb8ca;border-color:#41495d;font-size:23px!important}.dpad .diagonal.pressed{background:#ff684f;color:#111}
+.dpad [data-codes="4,6"]{grid-area:1/1}.dpad [data-codes="4,7"]{grid-area:1/3}.dpad [data-codes="5,6"]{grid-area:3/1}.dpad [data-codes="5,7"]{grid-area:3/3}
+body.touch-ready #game{width:min(100%,calc((100dvh - 244px)*var(--game-aspect,1.333333)))}
+@media(max-width:360px){body.touch-ready #touch-controls{--direction-size:50px;gap:4px 8px;padding:6px 4px 16px;grid-template-rows:minmax(150px,1fr) 48px;min-height:224px}.ab{gap:8px}.ab button{width:52px;height:52px}body.touch-ready #game{width:min(100%,calc((100dvh - 232px)*var(--game-aspect,1.333333)))}}
+@media(orientation:landscape) and (max-height:520px){body.touch-ready #game{width:calc(100% - 220px);height:min(100%,calc((100vw - 220px)/var(--game-aspect,1.333333)))}body.touch-ready #touch-controls{--direction-size:clamp(44px,18dvh,54px);width:212px;min-height:0;grid-template-columns:1fr;grid-template-rows:calc(3 * var(--direction-size)) 56px 36px;padding:4px;gap:2px}body.touch-ready #touch-controls .system-buttons button{min-height:36px}.ab button{width:56px;height:56px}}
+
+/* One continuous touch surface; its corners also accept diagonal movement. */
+#direction-pad{display:block;position:relative;width:calc(3 * var(--direction-size,54px));height:calc(3 * var(--direction-size,54px));border-radius:50%;background:#151a26;box-shadow:inset 0 0 0 1px #30384b;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad-cross{position:absolute;inset:5%;pointer-events:none;filter:drop-shadow(0 3px 0 #0b0e16)}.pad-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.pad-cross span{position:absolute;width:34%;height:34%;display:grid;place-items:center;z-index:2;font-size:23px;color:#e2e7f0}.pad-cross [data-direction="4"]{left:33%;top:0}.pad-cross [data-direction="5"]{left:33%;bottom:0}.pad-cross [data-direction="6"]{left:0;top:33%}.pad-cross [data-direction="7"]{right:0;top:33%}.pad-cross span.pressed{color:#ff9474;background:#ff684f30;border-radius:9px}.pad-cross i{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:#252d3c;box-shadow:inset 0 2px 4px #101520;z-index:3}
+
+html,body,#game,#game *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}canvas{touch-action:none} .system-buttons{gap:8px!important}.system-buttons [data-action]{min-width:44px;padding:4px 8px}
+
+.system-buttons{width:100%;display:grid;grid-template-columns:44px 1fr auto auto 1fr 44px;gap:8px!important}.system-buttons [data-action="screenshot"]{grid-column:1}.system-buttons [data-code="2"]{grid-column:3}.system-buttons [data-code="3"]{grid-column:4}.system-buttons [data-action="save-menu"]{grid-column:6}
+.ab{display:grid;grid-template-columns:repeat(2,62px);grid-template-rows:62px 44px;align-content:center;gap:10px 14px}.ab .lock-button{width:62px;height:44px;min-height:44px;border-radius:8px;font-size:11px!important;padding:2px}.ab .lock-button.locked{background:#ff684f!important;color:#111!important;border-color:#ffb09d!important}
+@media(max-width:360px){.ab{grid-template-columns:repeat(2,52px);grid-template-rows:52px 44px;gap:8px}.ab .lock-button{width:52px}.system-buttons{gap:5px!important}.system-buttons button{padding-left:8px;padding-right:8px}}
+@media(orientation:landscape) and (max-height:520px){body.touch-ready #touch-controls{grid-template-rows:minmax(120px,1fr) 102px 44px}.ab{grid-template-columns:repeat(2,56px);grid-template-rows:56px 40px;gap:6px 14px}.ab .lock-button{width:56px;height:40px;min-height:40px}.system-buttons{grid-template-columns:36px 1fr auto auto 1fr 36px;gap:3px!important}.system-buttons button{font-size:11px!important;min-width:36px!important;padding:4px!important}}
+
+/* The pad uses geometry, not selectable arrow characters or emoji. */
+#touch-controls,#touch-controls *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important;touch-action:none!important}
+.pad-cross span:before{content:"";width:0;height:0;border:9px solid transparent;pointer-events:none}.pad-cross [data-direction="4"]:before{border-top:0;border-bottom:15px solid currentColor}.pad-cross [data-direction="5"]:before{border-bottom:0;border-top:15px solid currentColor}.pad-cross [data-direction="6"]:before{border-left:0;border-right:15px solid currentColor}.pad-cross [data-direction="7"]:before{border-right:0;border-left:15px solid currentColor}
+/* Only games with a tested trick mapping show this extra control. */
+.special-row{display:none;grid-column:1/3;align-items:center;justify-content:center;gap:12px}.special-row button{font-size:15px!important;border-radius:12px;padding:6px 14px;min-height:50px}.special-row #special-button{background:#425b8c;border-color:#91adf2;min-width:132px}.special-row #special-button.busy{background:#d7b76c;color:#111}
+body.special-enabled.touch-ready #touch-controls{grid-template-rows:minmax(162px,1fr) 52px 48px;min-height:286px}body.special-enabled.touch-ready #game{width:min(100%,calc((100dvh - 294px)*var(--game-aspect,1.333333)))}body.special-enabled .special-row{display:flex;grid-row:2}.special-enabled .system-buttons{grid-row:3}
+@media(orientation:landscape) and (max-height:520px){body.special-enabled.touch-ready #touch-controls{grid-template-rows:minmax(120px,1fr) 102px 42px 40px;min-height:0}.special-enabled .special-row{grid-row:3}.special-enabled .system-buttons{grid-row:4}.special-row button{min-height:40px!important;padding:3px 8px!important;font-size:12px!important}.special-row #special-button{min-width:94px}}
+#special-help-upgrade[hidden]{display:none}#special-help-upgrade{position:fixed;z-index:30;inset:12px;max-width:560px;max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:20px;border:2px solid #91adf2;border-radius:18px;background:#151b2b;box-shadow:0 0 0 100vmax #000a;line-height:1.5;box-sizing:border-box}#special-help-upgrade h2{margin:0 0 12px;font-size:20px}#special-help-upgrade p{margin:0 0 14px}#special-help-upgrade button{padding:12px 18px;color:#fff;background:#425b8c;border:1px solid #91adf2;border-radius:9px;font-weight:bold;font-size:16px}
+#game .ejs_menu_bar,#game .ejs_context_menu{display:none!important}</style><link rel="stylesheet" href="/controller-classic.css?v=113"><link rel="stylesheet" href="/dbz-skills.css?v=137"><link rel="stylesheet" href="/dbz-card-editor.css?v=118"><link rel="stylesheet" href="/dbz-crazy-cards.css?v=152"><link rel="stylesheet" href="/zelda-tricks.css?v=119"><link rel="stylesheet" href="/gamepad-controls.css?v=122"><link rel="stylesheet" href="/dbz-enemy-choice.css?v=131"><link rel="stylesheet" href="/dbz-wide64-v21.css?v=197"><link rel="stylesheet" href="/dbz-wide64-v21-compact.css?v=197"><link rel="stylesheet" href="/dbz2-hd.css"></head><body class="hd-player"><output id="es28-runtime-identity" hidden aria-label="Active edition identity">Dragon Ball Z II · Continuous Wave HD · Player 197 · awaiting verification</output><div id="game"><div id="status">Preparing Continuous Wave HD…</div></div><div id="touch-controls" aria-label="NES touch controls"><div class="dpad" id="direction-pad" role="group" aria-label="D-pad: slide your thumb to move in eight directions"><div class="pad-cross" aria-hidden="true"><svg class="pad-outline" viewBox="0 0 150 150"><path d="M60 2H90Q98 2 98 10V52H140Q148 52 148 60V90Q148 98 140 98H98V140Q98 148 90 148H60Q52 148 52 140V98H10Q2 98 2 90V60Q2 52 10 52H52V10Q52 2 60 2Z" fill="#303849" stroke="#68748b" stroke-width="2"/></svg><span data-direction="4"></span><span data-direction="6"></span><span data-direction="7"></span><span data-direction="5"></span><i></i></div></div><div class="ab"><button data-code="0">B</button><button data-code="8">A</button><button class="lock-button" data-lock-code="0" aria-label="Toggle B lock" aria-pressed="false">B lock</button><button class="lock-button" data-lock-code="8" aria-label="Toggle A lock" aria-pressed="false">A lock</button></div><div class="special-row" id="special-row"><button id="special-button" type="button" aria-label="Use this game special trick">SPECIAL</button></div><div class="system-buttons"><button data-action="screenshot" aria-label="Take screenshot">P</button><button data-code="2">Select</button><button data-code="3">Start</button><button data-action="save-menu" aria-label="Choose save slot">S</button></div></div><section id="special-help-upgrade" hidden role="dialog" aria-modal="true" aria-label="Classic game special edition"><h2>Older Captain Tsubasa II</h2><p>This is an older ROM. Open LIVE Power Stable for a one-press super ability switch that changes match power. Your current game stays open until you choose to switch.</p><button id="special-upgrade-open" type="button">Open LIVE Power Stable edition</button><button id="special-help-upgrade-close" type="button">Back to game</button></section><canvas id="art-layer" aria-hidden="true"></canvas><script src="/frame-source-wide64-v21.js?v=197"></script><script src="/pack-match.js?v=97"></script><script src="/pack-scenery.js?v=97"></script><script src="/pack-draw.js?v=97"></script><script src="/pack-ui.js?v=97"></script><script src="/pack-effects.js?v=97"></script><script src="/pack-map.js?v=97"></script><script src="/pack-engine.js?v=97"></script><script src="/gamepad-controls-wide64-v21.js?v=197"></script><script>
+/* touch-controls-wide64-v21.js · HD preference key */
+/* Pointer capture and explicit release prevent stuck buttons. */
+(()=>{
+ const active=new Map(),timers=new Map(),pressedAt=new Map(),buttons=()=>document.querySelectorAll('#touch-controls button[data-code],#touch-controls button[data-codes]');
+ const padPointers=new Map(),locked=new Set(),lockButtons=()=>document.querySelectorAll('[data-lock-code]');
+ let tapActions=false,rapidLocks=false,singleA=false,frameDriven=false,rateMultiplier=()=>1;
+ const pulses=new Map(),rateKey='nes-dream:dbz2-hd:rapid-lock-rates';
+ let rates={a:6,b:6};try{const saved=JSON.parse(localStorage.getItem(rateKey)||'null');for(const k of ['a','b'])if(Number.isInteger(saved?.[k])&&saved[k]>=1&&saved[k]<=120)rates[k]=saved[k];}catch{}
+ function settings(next){releaseAll();for(const k of ['a','b'])if(Number.isInteger(next?.[k])&&next[k]>=1&&next[k]<=120)rates[k]=next[k];try{localStorage.setItem(rateKey,JSON.stringify(rates));}catch{}return{...rates};}
+ const input=(source,code,value)=>window.DreamInput?window.DreamInput.input(source,0,code,value):window.EJS_emulator?.gameManager?.simulateInput(0,code,value);
+ const codes=b=>(b.dataset.codes||b.dataset.code).split(',').map(Number),held=new Set(),rapidHeld=new Set();let suspendedLocks=null;
+ function sync(){
+  for(const [code,pulse]of pulses)if(!rapidLocks||!locked.has(code)){clearInterval(pulse.timer);pulses.delete(code);}
+  if(rapidLocks)for(const code of locked)if(!pulses.has(code)){const pulse={down:true,timer:null,elapsed:0};pulses.set(code,pulse);if(!frameDriven){const tick=()=>{if(window.EJS_emulator?.paused){releaseAll();return;}pulse.down=!pulse.down;sync();if(pulses.get(code)===pulse)pulse.timer=setTimeout(tick,500/(rates[code===8?'a':'b']*Math.max(1,rateMultiplier(code)||1)));};pulse.timer=setTimeout(tick,500/(rates[code===8?'a':'b']*Math.max(1,rateMultiplier(code)||1)));}}
+  const next=new Set(locked),manual=new Set();for(const b of active.values())for(const code of codes(b)){next.add(code);manual.add(code);}for(const values of padPointers.values())for(const code of values){next.add(code);manual.add(code);}
+  const output=new Set(next);for(const [code,pulse]of pulses)if(!pulse.down&&!manual.has(code))output.delete(code);
+  for(const code of held)if(!manual.has(code))input('touch-manual',code,0);for(const code of manual)if(!held.has(code))input('touch-manual',code,1);held.clear();for(const code of manual)held.add(code);const rapid=new Set([...locked].filter(code=>!rapidLocks||pulses.get(code)?.down));for(const code of rapidHeld)if(!rapid.has(code))input('touch-rapid',code,0);for(const code of rapid)if(!rapidHeld.has(code))input('touch-rapid',code,1);rapidHeld.clear();for(const code of rapid)rapidHeld.add(code);
+  for(const b of buttons())b.classList[codes(b).every(code=>manual.has(code))?'add':'remove']('pressed');for(const arrow of document.querySelectorAll('[data-direction]'))arrow.classList[next.has(Number(arrow.dataset.direction))?'add':'remove']('pressed');
+  for(const b of lockButtons()){const paused=!!suspendedLocks?.has(Number(b.dataset.lockCode)),on=locked.has(Number(b.dataset.lockCode))||paused,name=b.dataset.lockCode==='0'?'B':'A';b.setAttribute('aria-pressed',String(on));b.textContent=paused?name+' paused':rapidLocks?(on?name+' ON':name+' lock'):(on?name+' locked':name+' lock');b.setAttribute('aria-label',paused?name+' rapid presses paused while choosing a skill':rapidLocks?name+' rapid presses '+(on?'on':'off'):'Toggle '+name+' lock');b.classList[on?'add':'remove']('locked');}
+ }
+ function release(id){if(!active.has(id)&&!padPointers.has(id))return;padPointers.delete(id);clearTimeout(timers.get(id));timers.delete(id);active.delete(id);pressedAt.delete(id);sync();}
+ function releaseAll(preserve=false){if(!preserve)suspendedLocks=null;locked.clear();for(const id of new Set([...active.keys(),...padPointers.keys()]))release(id);sync();}
+ for(const b of lockButtons())b.addEventListener('click',()=>{if(!window.EJS_emulator?.started)return;const code=Number(b.dataset.lockCode);if(suspendedLocks!==null){if(suspendedLocks.has(code))suspendedLocks.delete(code);else suspendedLocks.add(code);sync();return;}if(locked.has(code))locked.delete(code);else locked.add(code);sync();});
+ // The software core clocks locks after each emulated frame. Every press and
+ // release is then sampled by the game, including when browser timers lag.
+ function clockFrame(duration=1000/60){if(!frameDriven||!rapidLocks)return;if(window.EJS_emulator?.paused){releaseAll();return;}let changed=false;for(const [code,pulse]of pulses){const half=Math.max(duration,500/rates[code===8?'a':'b']);pulse.elapsed+=duration;if(pulse.elapsed+1e-7>=half){pulse.elapsed=Math.max(0,pulse.elapsed-half);pulse.down=!pulse.down;changed=true;}}if(changed)sync();}
+ function suspendRapid(){if(suspendedLocks===null)suspendedLocks=new Set(locked);releaseAll(true);}
+ function resumeRapid(){const saved=suspendedLocks;suspendedLocks=null;if(saved){for(const code of saved)locked.add(code);sync();}}
+ window.DreamTouch={suspendRapid,resumeRapid,start(options={}){rateMultiplier=typeof options.rateMultiplier==='function'?options.rateMultiplier:()=>1;tapActions=options.tapActions===true;rapidLocks=options.rapidLocks!==false;singleA=options.singleA===true;frameDriven=options.frameDriven===true;document.body.classList.toggle('rapid-locks',rapidLocks);sync();if(!(navigator.maxTouchPoints>0||innerWidth<650))return;document.body.classList.add('touch-ready');document.body.style.setProperty('--game-aspect',String(window.EJS_emulator?.gameManager?.getVideoDimensions('aspect')||4/3));window.EJS_emulator?.handleResize?.();},clockFrame,resize(){document.body.style.setProperty('--game-aspect',String(window.EJS_emulator?.gameManager?.getVideoDimensions('aspect')||4/3));window.EJS_emulator?.handleResize?.();},releaseAll,settings,getSettings:()=>({...rates})};
+ for(const b of buttons()){
+ let lastPointer=-Infinity;
+ b.addEventListener("click",()=>{if(performance.now()-lastPointer<500||!window.EJS_emulator?.started)return;const id="click-"+codes(b).join("-");release(id);active.set(id,b);sync();timers.set(id,setTimeout(()=>release(id),120));});
+ b.addEventListener('pointerdown',event=>{lastPointer=performance.now();event.preventDefault();if(!window.EJS_emulator?.started)return;release(event.pointerId);try{b.setPointerCapture(event.pointerId);}catch{}active.set(event.pointerId,b);pressedAt.set(event.pointerId,performance.now());sync();
+ if((tapActions||(singleA&&codes(b).includes(8)))&&codes(b).length===1&&[0,8,2,3].includes(codes(b)[0]))timers.set(event.pointerId,setTimeout(()=>release(event.pointerId),90));});
+ b.addEventListener('pointerup',event=>{lastPointer=performance.now();event.preventDefault();const remaining=codes(b).some(code=>[4,5,6,7].includes(code))?0:70-(performance.now()-(pressedAt.get(event.pointerId)||0));if(remaining>0){clearTimeout(timers.get(event.pointerId));timers.set(event.pointerId,setTimeout(()=>release(event.pointerId),remaining));}else release(event.pointerId);});
+ for(const name of ['pointercancel'])b.addEventListener(name,event=>{event.preventDefault();release(event.pointerId);});
+ b.addEventListener('lostpointercapture',event=>{if(!timers.has(event.pointerId))release(event.pointerId);});
+ b.addEventListener('contextmenu',event=>event.preventDefault());
+ }
+ // Cancel Safari's native long-touch selection before its magnifier opens.
+ // Pointer events still drive movement; P/S and lock clicks remain separate.
+ const blockNativeHold=element=>{for(const type of ['touchstart','touchmove'])element.addEventListener(type,event=>{if(event.cancelable!==false)event.preventDefault();},{passive:false});element.addEventListener('selectstart',event=>event.preventDefault());element.addEventListener('dragstart',event=>event.preventDefault());};
+ for(const b of buttons())blockNativeHold(b);
+ const pad=document.querySelector?.('#direction-pad');
+ if(pad){
+  blockNativeHold(pad);
+  const update=event=>{const box=pad.getBoundingClientRect(),x=event.clientX-box.left-box.width/2,y=event.clientY-box.top-box.height/2;let values=[];if(Math.hypot(x,y)>box.width*.065){const sector=(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8;values=[[7],[5,7],[5],[5,6],[6],[4,6],[4],[4,7]][sector];}padPointers.set(event.pointerId,values);sync();};
+  pad.addEventListener('pointerdown',event=>{event.preventDefault();if(!window.EJS_emulator?.started)return;release(event.pointerId);try{pad.setPointerCapture(event.pointerId);}catch{}update(event);});
+  pad.addEventListener('pointermove',event=>{if(!padPointers.has(event.pointerId))return;if(event.pointerType==='mouse'&&event.buttons===0){release(event.pointerId);return;}event.preventDefault();update(event);});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(type,event=>{event.preventDefault();release(event.pointerId);});
+  pad.addEventListener('contextmenu',event=>event.preventDefault());
+ }
+ // Capture-phase fallback also releases pointers when browser capture is interrupted.
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,event=>{if(padPointers.has(event.pointerId)||type==='pointercancel')release(event.pointerId);},true);
+ addEventListener('blur',releaseAll);addEventListener('pagehide',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
+})();
+
+</script>
+<script src="/dbz-wide64-v21-forms.js?v=197"></script><script src="/dbz-wide64-v21-skills.js?v=197"></script><script src="/ct2-english.js?v=101"></script><script src="/dbz-english.js?v=103"></script><script src="/dbz-wide64-v21-large-battle.js?v=136"></script><script src="/dbz-source-english196.js?v=197"></script><script src="/dbz-scouter.js?v=136"></script><script>
+/* dbz-wide64-v21-card-factory.js · HD preference key */
+/* Separate Crazy Cards editor, derived from verified Player148. Native card records drive graphics and combat. */
+(()=>{
+function factory(config,globalName,options){'use strict';
+const disableScouter=options?.disableScouter===true;
+const ROM=config.ROM, MAX_ATTACK=config.MAX_ATTACK, MAX_DEFENSE=config.MAX_DEFENSE;
+const expanded=MAX_ATTACK>15||MAX_DEFENSE>15;
+const KEY='nes-dream:dbz2-hd:dbz-crazy-cards:'+ROM, BASE=0x3f5;
+const attrs={1:'必',2:'界',3:'惑',4:'亀',6:'魔'};
+const empty=()=>Array.from({length:5},()=>({attack:null,defense:null,attribute:null}));
+let values=empty(),locked=Array(5).fill(false),pending=empty(),versions=Array(5).fill(0);
+try{const found=JSON.parse(localStorage.getItem(KEY)||'null'),cards=Array.isArray(found)?found:found?.cards;if(Array.isArray(cards)&&cards.length===5){values=cards.map(v=>({attack:valid(v.attack,MAX_ATTACK),defense:valid(v.defense,MAX_DEFENSE),attribute:attrs[v.attribute]?v.attribute:null}));locked=cards.map((v,i)=>Array.isArray(found)?Object.values(values[i]).some(Boolean):v.locked===true);}}catch{}
+function valid(n,max){return Number.isInteger(n)&&n>=1&&n<=max?n:null;}
+// Limit Break 256 uses zero only as the on-RAM encoding of rank 256.  Keep
+// this conversion at every byte boundary so a natural blank record cannot be
+// mistaken for a card without also passing the existing header/emblem guard.
+function decodeRank(n,max){return n===0&&max===256?256:valid(n,max);}
+function encodeRank(n,max){return n===256&&max===256?0:n;}
+// Complete native hand contexts: combat, matching/comparison/gravity training,
+// walking, item cards, map card events and Piccolo duplicate training.
+// Story/title/status/ending screens retain preferences without touching game RAM.
+const HAND_MODES=new Set([1,3,4,5,6,8,9,12]);
+function cardScene(r){return HAND_MODES.has(r[0x2e]);}
+// Native $9A81 looks for an unused $8D in the 24 item slots. $CD is its
+// native consumed flag ($9B36), so later pickups are disabled the same way.
+// Keep this opt-in limited to v4; the read-only eight-card overlay stays active.
+function needsScouterSuppression(r){return disableScouter&&cardScene(r)&&(r.subarray(0x41d,0x435).includes(0x8d)||(r[0x2e]===9&&r[0xd3]===0&&[2,3].includes(r[0x30])));}
+function suppressScouter(r){
+ if(!needsScouterSuppression(r))return false;
+ let changed=false;
+ for(let at=0x41d;at<0x435;at++)if(r[at]===0x8d){r[at]=0xcd;changed=true;}
+ // A save may already be inside the Use Scouter question or scan. Finish
+ // through the native No branch ($9A8E), never select a reward for the user.
+ if(r[0x2e]===9&&r[0xd3]===0&&[2,3].includes(r[0x30])){r[0x30]=2;r[0x6a]=0;r[0x59]|=0x80;changed=true;}
+ return changed;
+}
+function record(r,i){const a=BASE+i*8;return r[a+1]>=0x20&&r[a+1]<=0x2b&&r[a+2]<=4&&decodeRank(r[a+3],MAX_ATTACK)&&decodeRank(r[a+4],MAX_DEFENSE)&&valid(r[a+5],6)?a:null;}
+let api=null,dialog=null,tabs=null,attack=null,defense=null,attribute=null,lockButton=null,feedback=null,selected=0,draft=[],lastNative=empty(),lastSeen=empty(),focusBefore=null,busy=false,dirty=false,draining=null,cheatKey='',lastError='',lastVerification=null,resetting=null;
+function inspect(){const state=new Uint8Array(api.gm().getState()),at=api.ramStart(state);if(at<0)throw Error('Card data is not ready.');return{state,at,ram:state.subarray(at,at+2048)};}
+let lastPersisted='';
+function persist(){const text=JSON.stringify({version:2,cards:values.map((v,i)=>({...v,locked:locked[i]}))});if(text!==lastPersisted){localStorage.setItem(KEY,text);lastPersisted=text;}}
+function defaults(r,i){const a=r?record(r,i):null,v=locked[i]?values[i]:pending[i];return{attack:v.attack??(a!==null?decodeRank(r[a+3],MAX_ATTACK):null)??5,defense:v.defense??(a!==null?decodeRank(r[a+4],MAX_DEFENSE):null)??5,attribute:v.attribute??(a!==null?valid(r[a+5],6):null)??4};}
+function refresh(){for(const [i,button]of [...tabs.children].entries()){const v=draft[i];button.textContent=`${i+1}${locked[i]?' 🔒':''}\n${v.attack}/${v.defense}`;button.setAttribute('aria-label',`Card ${i+1}, attack ${v.attack}, defense ${v.defense}${locked[i]?', locked':''}`);button.setAttribute('aria-pressed',String(i===selected));}attack.value=String(draft[selected].attack);defense.value=String(draft[selected].defense);attack.setAttribute('aria-invalid','false');defense.setAttribute('aria-invalid','false');attribute.value=attrs[draft[selected].attribute]?String(draft[selected].attribute):'';lockButton.textContent=locked[selected]?`Card ${selected+1} locked · Unlock`:`Lock card ${selected+1}`;lockButton.setAttribute('aria-pressed',String(locked[selected]));}
+async function close(){if(!dialog||dialog.hidden)return;await whenSettled();dialog.hidden=true;api.resume();api.resetFrame();focusBefore?.focus();}
+function clearCheats(){if(cheatKey){api.gm().resetCheat();cheatKey='';}}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let stateSequence=0;
+// Avoid EmulatorJS's shared game.state: its old five-second cleanup timer can
+// delete a newer pending edit. Each card update owns its file until verified.
+function queueState(gm,state){
+ if(!gm.FS||!gm.functions?.loadState){gm.loadState(state);return()=>{};}
+ const name=`dbz-crazy-card-${++stateSequence}.state`,path='/'+name;
+ gm.FS.writeFile(path,state);try{gm.functions.loadState(name,0);}catch(e){gm.FS.unlink(path);throw e;}
+ return()=>{try{gm.FS.unlink(path);}catch{}};
+}
+const attackTiles=config.TILES,defenseTiles=config.TILES;
+const symbolTiles=[[],[236,237,238,239],[240,241,242,243],[244,245,246,247],[248,249,250,251],[252,253,254,255],[232,233,234,235]];
+// EmulatorJS serialises 8 KiB battery RAM as a tagged chunk. This matches
+// DreamCrazyRoute so state edits stay valid across the same save format.
+function chunk(state,tag,size){for(let i=0;i+size+9<=state.length;i++)if(state[i]===tag.charCodeAt(0)&&state[i+1]===tag.charCodeAt(1)&&state[i+2]===tag.charCodeAt(2)&&state[i+3]===0&&state[i+4]===((size+1)&255)&&state[i+5]===((size+1)>>8)&&state[i+6]===0&&state[i+7]===0&&state[i+8]===0)return i+9;return-1;}
+function nametable(state){for(let i=0;i<state.length-2057;i++)if(state[i]===78&&state[i+1]===77&&state[i+2]===84&&state[i+3]===0&&state[i+4]===1&&state[i+5]===8&&state[i+6]===0&&state[i+7]===0&&state[i+8]===0)return i+9;return -1;}
+function redraw(state,ram,addresses){
+ const at=nametable(state),checks=[];let changed=false;if(at<0)return{changed,checks};
+ // Native 4x6 card borders, excluding its attack, defense and emblem tiles.
+ const shell=MAX_ATTACK>=100||MAX_DEFENSE>=100?[[3,191],[35,206],[64,207],[67,206],[96,207],[99,206],[128,207],[160,208]]:[[2,190],[3,191],[34,0],[35,206],[64,207],[67,206],[96,207],[99,206],[128,207],[129,0],[160,208],[161,209]];
+ // Gravity keeps stale drawing addresses after shifting its hand left.
+ // Match the complete visible five-card strip before redrawing this scene.
+ const gravityStarts=new Map();
+ if(ram[0x2e]===5&&addresses.every(a=>a!==null&&ram[a+2]===2)){
+  const row=((ram[addresses[0]]|ram[addresses[0]+1]<<8)&1023)>>5;
+  for(const plane of [0,1024]){
+   const starts=[];
+   for(let col=0;col<=12;col++){
+    const pos=row*32+col;
+    if(Array.from({length:5},(_,i)=>i).every(i=>shell.every(([off,tile])=>state[at+plane+pos+i*4+off]===tile)))starts.push(pos);
+   }
+   if(starts.length===1)gravityStarts.set(plane,starts[0]);
+  }
+ }
+ for(const [index,a] of addresses.entries()){
+  if(a===null||ram[a+2]!==2)continue;
+  const address=(ram[a]|ram[a+1]<<8)&1023;
+  if((address&31)>28||(address>>5)>24)continue;
+  for(const plane of [0,1024]){
+   const base=at+plane+(gravityStarts.has(plane)?gravityStarts.get(plane)+index*4:address);
+   if(!shell.every(([off,tile])=>state[base+off]===tile))continue;
+   const attackValue=decodeRank(ram[a+3],MAX_ATTACK),defenseValue=decodeRank(ram[a+4],MAX_DEFENSE);
+   const drawing=[
+    [attackValue>=100?[0,32,1,33,2,34]:[0,32,1,33],attackTiles[attackValue]],
+    [defenseValue>=100?[129,161,130,162,131,163]:[130,162,131,163],defenseTiles[defenseValue]],
+    [[65,66,97,98],symbolTiles[ram[a+5]]],
+   ];
+   if(MAX_ATTACK>=100&&attackValue<100)drawing.push([[2,34],[190,0]]);
+   if(MAX_DEFENSE>=100&&defenseValue<100)drawing.push([[129,161],[0,209]]);
+   for(const [offsets,tiles]of drawing){
+    offsets.forEach((off,i)=>{checks.push([base+off,tiles[i]]);if(state[base+off]!==tiles[i]){state[base+off]=tiles[i];changed=true;}});
+   }
+  }
+ }
+ return{changed,checks};
+}
+async function apply(restore=false,targets=values.map((v,i)=>locked[i]?{...v}:{...pending[i]})){
+ const gm=api.gm(),{state,ram}=inspect();
+ const wrm=expanded?chunk(state,'WRM',8192):-1;
+ if(expanded&&wrm<0)throw Error('Expanded card storage is not ready.');
+ if(restore)clearCheats();
+ if(!cardScene(ram)){clearCheats();return{ready:false,verified:false};}
+ const addresses=Array.from({length:5},(_,i)=>record(ram,i));
+ // Hands are rebuilt one record at a time during replacements and transitions.
+ // An unavailable slot must not disable the other four locks or lose its edit.
+ let changed=suppressScouter(ram);
+ if(addresses.every(a=>a===null)&&!changed){clearCheats();return{ready:false,verified:false};}
+ // A Scouter-only pass must not redraw or reapply otherwise untouched hands.
+ if(changed&&!restore&&targets.every(v=>Object.values(v).every(n=>n===null))){
+  const cleanup=queueState(gm,state);api.resetFrame();api.resume();
+  try{const deadline=Date.now()+1800;do{await sleep(20);if(!needsScouterSuppression(inspect().ram))return{ready:true,verified:true,applied:Array(5).fill(false)};}while(Date.now()<deadline);
+   throw Error('Scouter suppression has not settled.');
+  }finally{cleanup();}
+ }
+ const codes=[],checks=[],stateChecks=[];
+ for(let i=0;i<5;i++){
+  const a=addresses[i],target=restore?lastNative[i]:targets[i];
+  if(a===null)continue;
+  for(const [field,offset,max]of [['attack',3,MAX_ATTACK],['defense',4,MAX_DEFENSE],['attribute',5,6]]){
+   const n=valid(target[field],max);if(n===null)continue;
+   const raw=field==='attribute'?n:encodeRank(n,max);
+   // Crazy64's hand records are full bytes. Only selected actor records are
+   // packed nibbles, and are clamped later in this function.
+   if(!restore&&locked[i])codes.push(`${(a+offset).toString(16).toUpperCase().padStart(4,'0')}:${raw.toString(16).toUpperCase().padStart(2,'0')}`);
+   checks.push([a+offset,raw]);
+   if(ram[a+offset]===raw)continue;
+   if(!restore&&lastSeen[i][field]!==ram[a+offset])lastNative[i][field]=field==='attribute'?ram[a+offset]:decodeRank(ram[a+offset],max);
+   ram[a+offset]=raw;changed=true;
+  }
+  lastSeen[i]={attack:ram[a+3],defense:ram[a+4],attribute:ram[a+5]};
+ }
+ // Once a fighter chooses a card, the game copies it into two packed
+ // bytes in that fighter's record. Update those copies too, including
+ // cards already chosen earlier in the current battle turn.
+ if([1,12].includes(ram[0x2e]))for(let actor=0x200;actor<(ram[0x2e]===12?0x212:0x2a2);actor+=18){
+  const packed=ram[actor+13],i=packed>>4;
+  if((ram[actor]&0x80)||i>=5||addresses[i]===null||!valid(packed&15,15))continue;
+  const target=restore?lastNative[i]:targets[i];
+  const a=valid(target.attack,MAX_ATTACK),d=valid(target.defense,MAX_DEFENSE),m=valid(target.attribute,6);
+  const nativeA=a===null?null:Math.min(a,15),nativeD=d===null?null:Math.min(d,15);
+  const first=nativeA===null?packed:(packed&0xf0)|nativeA;
+  const second=((nativeD??(ram[actor+14]>>4))<<4)|(m??(ram[actor+14]&15));
+  for(const [at,n]of [[actor+13,first],[actor+14,second]]){checks.push([at,n]);if(ram[at]!==n){ram[at]=n;changed=true;}}
+  if(expanded&&(a!==null||d!==null||m!==null)){
+   // Party sidecar mirrors the native actor slot. The ROM's runtime moves
+   // this pair into its selected working record when battle state changes.
+   const party=wrm+0x1c80+(actor-0x200);
+   if(a!==null){const raw=encodeRank(a,MAX_ATTACK);stateChecks.push([party,raw]);if(state[party]!==raw){state[party]=raw;changed=true;}}
+   if(d!==null){const raw=encodeRank(d,MAX_DEFENSE);stateChecks.push([party+1,raw]);if(state[party+1]!==raw){state[party+1]=raw;changed=true;}}
+   // There are two working records: $7e60/$7e80. Match a party-origin
+   // record by its native actor offset and keep both packed display bytes
+   // aligned with the clamped native rank and selected symbol.
+   const actorOffset=actor-0x200;
+   for(const [work,nativeBase,indexAt]of [[0x1e60,0x30e,0x32d],[0x1e80,0x32e,0x34d]]){
+    if(ram[indexAt]!==actorOffset||state[wrm+work+2]!==0)continue;
+    if(a!==null){const raw=encodeRank(a,MAX_ATTACK);stateChecks.push([wrm+work,raw]);if(state[wrm+work]!==raw){state[wrm+work]=raw;changed=true;}}
+    if(d!==null){const raw=encodeRank(d,MAX_DEFENSE);stateChecks.push([wrm+work+1,raw]);if(state[wrm+work+1]!==raw){state[wrm+work+1]=raw;changed=true;}}
+    for(const [at,n]of [[nativeBase+13,first],[nativeBase+14,second]]){checks.push([at,n]);if(ram[at]!==n){ram[at]=n;changed=true;}}
+   }
+  }
+ }
+ // Update the NES nametable itself. No canvas labels stand in for game cards.
+ const graphics=redraw(state,ram,addresses);changed=changed||graphics.changed;
+ let cleanup=()=>{};
+ if(changed){cleanup=queueState(gm,state);api.resetFrame();}
+ try{
+ const nextKey=codes.join(',');
+ if(nextKey!==cheatKey){
+  if(nextKey&&(!gm.setCheat||!gm.resetCheat))throw Error('This emulator cannot enforce card points.');
+  if(cheatKey||nextKey)gm.resetCheat();
+  try{codes.forEach((code,i)=>gm.setCheat(i,true,code));cheatKey=nextKey;}
+  catch(e){gm.resetCheat();cheatKey='';throw e;}
+ }
+ // EmulatorJS queues a state load until emulation resumes. Its JS method
+ // returning is not a completion signal; verify after the core advances.
+ if(changed)api.resume();
+ let verified=false;const deadline=Date.now()+1800;
+ do{
+  if(changed)await sleep(20);
+  const live=inspect();verified=!needsScouterSuppression(live.ram)&&checks.every(([at,n])=>live.ram[at]===n)&&stateChecks.every(([at,n])=>live.state[at]===n)&&graphics.checks.every(([at,n])=>live.state[at]===n);
+  if(verified)break;
+ }while(Date.now()<deadline);
+ const verifiedLive=inspect();lastVerification={verified,ram:checks.filter(([at,n])=>verifiedLive.ram[at]!==n).map(([at,n])=>({at,want:n,got:verifiedLive.ram[at]})),sidecar:stateChecks.filter(([at,n])=>verifiedLive.state[at]!==n).map(([at,n])=>({at,want:n,got:verifiedLive.state[at]})),graphics:graphics.checks.filter(([at,n])=>verifiedLive.state[at]!==n).slice(0,12).map(([at,n])=>({at,want:n,got:verifiedLive.state[at]}))};
+ if(!verified)throw Error('The game has not accepted this edit yet. Change the value again to retry.');
+ return{ready:true,verified,applied:addresses.map(a=>a!==null)};
+ }finally{cleanup();}
+}
+const clean=v=>({attack:valid(v.attack,MAX_ATTACK),defense:valid(v.defense,MAX_DEFENSE),attribute:attrs[v.attribute]?v.attribute:null});
+function queueApply(){
+ dirty=true;if(feedback)feedback.textContent='Applying…';
+ if(draining)return draining;
+ busy=true;
+ draining=(async()=>{
+  if(resetting)await resetting;
+  while(dirty){
+   dirty=false;const seenVersions=versions.slice(),targets=values.map((v,i)=>({... (locked[i]?v:pending[i])}));
+   try{
+    const result=await apply(false,targets);
+    if(result.ready)for(let i=0;i<5;i++)if(result.applied[i]&&versions[i]===seenVersions[i])pending[i]={attack:null,defense:null,attribute:null};
+    persist();lastError='';if(feedback)feedback.textContent=result.ready?(result.applied.every(Boolean)?'Applied immediately.':'Available cards updated. Remaining cards will update when ready.'):'Waiting for the next playable card hand.';
+   }catch(e){lastError=e.message;if(feedback)feedback.textContent=lastError;api.status(lastError);}
+   finally{if(dialog&&!dialog.hidden)api.pause();}
+  }
+ })().finally(()=>{busy=false;draining=null;});
+ return draining;
+}
+function edit(){values[selected]=clean(draft[selected]);pending[selected]={...values[selected]};versions[selected]++;refresh();return queueApply();}
+function applyAll(){const v=clean(draft[selected]);for(let i=0;i<5;i++){values[i]={...v};pending[i]={...v};draft[i]={...draft[selected]};versions[i]++;}refresh();return queueApply();}
+function toggleLock(){locked[selected]=!locked[selected];if(locked[selected]){values[selected]=clean(draft[selected]);pending[selected]={...values[selected]};}else pending[selected]={attack:null,defense:null,attribute:null};versions[selected]++;refresh();return queueApply();}
+function reset(){
+ if(resetting)return resetting;const prior=draining;
+ resetting=(async()=>{
+ if(prior)await prior;busy=true;
+ try{values=empty();locked.fill(false);pending=empty();await apply(true);persist();lastNative=empty();lastSeen=empty();draft=Array.from({length:5},(_,i)=>defaults(inspect().ram,i));refresh();feedback.textContent='Original values restored. All five cards are unlocked.';}
+ catch(e){feedback.textContent=e.message;api.status(e.message);}
+ finally{busy=false;if(!dialog.hidden)api.pause();}
+ })().finally(()=>{resetting=null;});return resetting;
+}
+async function whenSettled(){while(resetting||draining){if(resetting)await resetting;if(draining)await draining;}}
+function open(){if(!api||!dialog?.hidden)return;try{api.release();api.pause();const r=inspect().ram;draft=Array.from({length:5},(_,i)=>defaults(r,i));selected=0;focusBefore=document.activeElement;refresh();feedback.textContent='Changes apply immediately.';dialog.hidden=false;tabs.children[0].focus();}catch(e){api.status(e.message);api.resume();}}
+function btn(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
+function row(label,key){
+ const max=key==='attack'?MAX_ATTACK:MAX_DEFENSE;
+ const line=document.createElement('div');line.className='dbz-card-row dbz-card-numeric';
+ const caption=document.createElement('label');caption.textContent=label;
+ const out=document.createElement('input');out.id='crazy-card-'+key;caption.htmlFor=out.id;
+ out.type='text';out.inputMode='numeric';out.pattern='[0-9]*';out.autocomplete='off';out.spellcheck=false;
+ out.setAttribute('aria-label',label+' points');out.setAttribute('aria-describedby','crazy-card-range');
+ const commit=()=>{
+  const raw=out.value.trim(),n=Number(raw);
+  if(!/^[0-9]+$/.test(raw)||!Number.isSafeInteger(n)||n<1||n>max){
+   out.setAttribute('aria-invalid','true');feedback.textContent=label+' must be a whole number from 1 to '+max+'. The card has not changed.';return false;
+  }
+  out.setAttribute('aria-invalid','false');draft[selected][key]=n;void edit();return true;
+ };
+ out.onchange=commit;
+ out.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();commit();}});
+ const step=delta=>{
+  // Use only the last accepted card value; invalid or blank input never reaches RAM.
+  out.setAttribute('aria-invalid','false');draft[selected][key]=Math.max(1,Math.min(max,draft[selected][key]+delta));return edit();
+ };
+ const down=btn('−',()=>step(-1)),up=btn('+',()=>step(1));
+ down.setAttribute('aria-label','Decrease '+label.toLowerCase());up.setAttribute('aria-label','Increase '+label.toLowerCase());
+ const set=n=>{draft[selected][key]=n;return edit();};
+ const min=btn('MIN',()=>set(1)),maximum=btn('MAX',()=>set(max));
+ min.setAttribute('aria-label','Minimum '+label.toLowerCase()+' (1)');maximum.setAttribute('aria-label','Maximum '+label.toLowerCase()+' ('+max+')');
+ min.className=maximum.className='dbz-card-bound';
+ line.append(caption,down,out,up,min,maximum);return[line,out];
+}
+function start(options){
+ if(api)return;api=options;dialog=document.createElement('section');dialog.id='dbz-card-editor';dialog.hidden=true;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Edit card points');
+ const title=document.createElement('h2');title.textContent='Crazy Cards';const intro=document.createElement('p');intro.id='crazy-card-range';intro.textContent='Attack: 1–'+MAX_ATTACK+'. Defence: 1–'+MAX_DEFENSE+'. Type a number, then tap outside the field. MIN / MAX sets the limit immediately.';
+ tabs=document.createElement('div');tabs.className='dbz-card-tabs';for(let i=0;i<5;i++)tabs.append(btn('Card '+(i+1),()=>{selected=i;refresh();}));
+ const [attLine,attOut]=row('Attack','attack'),[defLine,defOut]=row('Defence','defense');attack=attOut;defense=defOut;
+ const attrLine=document.createElement('div');attrLine.className='dbz-card-attribute';const attrLabel=document.createElement('label');attrLabel.textContent='Middle symbol';attribute=document.createElement('select');attribute.setAttribute('aria-label','Middle symbol');const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose symbol';placeholder.disabled=true;placeholder.hidden=true;attribute.append(placeholder);for(const [n,symbol]of Object.entries(attrs)){const o=document.createElement('option');o.value=n;o.textContent=symbol;attribute.append(o);}attribute.onchange=()=>{draft[selected].attribute=Number(attribute.value);return edit();};attrLine.append(attrLabel,attribute);
+ lockButton=btn('Lock card 1',toggleLock);lockButton.className='dbz-card-lock';
+ const hint=document.createElement('p');hint.className='dbz-card-hint';hint.textContent='Lock each card separately to keep its values on every new hand, until you unlock it. Unlocked cards change normally when replaced.';
+ feedback=document.createElement('p');feedback.className='dbz-card-feedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+ const actions=document.createElement('div');actions.className='dbz-card-actions';actions.append(btn('Apply to all 5',applyAll),btn('Original values',reset),btn('Back to game',close));actions.children[2].className='wide';
+ dialog.append(title,intro,tabs,attLine,defLine,attrLine,lockButton,hint,feedback,actions);document.body.append(dialog);dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
+ setInterval(()=>{if(busy||!api.active()||api.isPaused?.()||!dialog.hidden)return;
+  if(!locked.some(Boolean)&&!pending.some(v=>Object.values(v).some(Boolean))){if(!disableScouter)return;try{if(!needsScouterSuppression(inspect().ram))return;}catch{return;}}
+  void queueApply();},250);
+}
+function draw(){} // Card graphics now come from the NES framebuffer.
+window[globalName]={ROM,start,open,prepareRom:bytes=>(config.prepareCards||config.prepareRom)(bytes),reset:()=>{if(api)clearCheats();lastSeen=empty();lastNative=empty();},draw,whenSettled,inspect:()=>({values:values.map(v=>({...v})),locked:locked.slice(),pending:pending.map(v=>({...v})),busy,active:!!api,lastVerification,gameCheats:cheatKey.split(',').filter(Boolean)})};
+}
+window.DreamCrazyCardsFactory=factory;
+})();
+
+</script>
+<script src="/dbz-skill-confirm.js?v=153"></script><script src="/dbz-wide64-v21-compact.js?v=197"></script><script>
+/* dbz-wide64-v21-enemies.js · HD preference key */
+/* W64B only. Native code applies enemy BP/HP and victory BP multipliers. */
+(()=>{'use strict';
+window.DreamWide64EnemiesFactory=function(ROM){
+const KEY='nes-dream:dbz2-hd:dbz-wide64-choice:'+ROM;
+const counts=[[1,'Original','This fight’s original roster'],[2,'10–20','Random count from 10 to 20'],[4,'50–70','Random count from 50 to 70'],[3,'80–100','Random count from 80 to 100'],[5,'180–200','Random count from 180 to 200'],[6,'380–400','Random count from 380 to 400']];
+const validCount=n=>Number.isInteger(n)&&counts.some(([value])=>value===n);
+const validStrength=n=>Number.isInteger(n)&&n>=0&&n<=7;
+const same=(b,p,a)=>a.every((v,i)=>b[p+i]===v);
+function chunk(b,tag,size){const h=[...tag].map(c=>c.charCodeAt(0)).concat([0,(size+1)&255,(size+1)>>8,0,0,0]);for(let i=0;i+size+9<=b.length;i++)if(same(b,i,h))return i+9;return-1;}
+function pending(bytes){
+ const r=chunk(bytes,'RAM',2048),w=chunk(bytes,'WRM',8192);
+ if(r<0||w<0||!same(bytes,w+0x1ef8,[87,54,52,66])||bytes[r+0x2e]!==1||bytes[w+0x1390]!==0xa5||bytes[w+0x1394]!==0x82||!same(bytes,w,[0x4c,0,0x68]))return null;
+ return{r,w,originalCount:Array.from({length:5},(_,i)=>bytes[r+0x2a2+i*18]).filter(id=>id<64).length};
+}
+let api=null,dialog=null,feedback=null,summary=null,startButton=null,countButtons=[],strengthButtons=[],busy=false,generation=0,timer=null;
+let last=3,lastStrength=0,selected=last,strength=lastStrength;
+try{const value=JSON.parse(localStorage.getItem(KEY)||'null');if(validCount(value?.count))last=value.count;if(validStrength(value?.strength))lastStrength=value.strength;}catch{}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const allButtons=()=>[...countButtons,...strengthButtons,startButton].filter(Boolean);
+function refresh(){
+ countButtons.forEach(b=>{const checked=Number(b.dataset.choice)===selected;b.setAttribute('aria-checked',String(checked));b.tabIndex=checked?0:-1;});
+ strengthButtons.forEach(b=>{const checked=Number(b.dataset.strength)===strength;b.setAttribute('aria-checked',String(checked));b.tabIndex=checked?0:-1;});
+ if(summary)summary.textContent=`Enemy BP & HP: ${2**strength}×. Victory BP: ${2**strength}×. NG+ round scaling also applies. Enemy count is included in the native reward.`;
+}
+function reset(){generation++;busy=false;if(dialog)dialog.hidden=true;allButtons().forEach(b=>b.disabled=false);}
+function poll(){
+ if(!api?.active()||busy)return;
+ try{
+  const gate=pending(new Uint8Array(api.gm().getState()));
+  if(!gate){if(dialog&&!dialog.hidden)dialog.hidden=true;return;}
+  if(!dialog.hidden)return;
+  api.release();api.pause();selected=last;strength=lastStrength;refresh();dialog.hidden=false;
+  feedback.textContent=`Original: ${gate.originalCount} ${gate.originalCount===1?'opponent':'opponents'} in this fight.`;
+  countButtons.find(b=>Number(b.dataset.choice)===selected)?.focus();
+ }catch(error){api.status(error.message||'Could not read the next battle.');}
+}
+async function choose(value=selected,exponent=strength){
+ if(busy||!api||!dialog||dialog.hidden||!validCount(value)||!validStrength(exponent))return false;
+ busy=true;const token=generation;allButtons().forEach(b=>b.disabled=true);feedback.textContent='Preparing this battle…';
+ try{
+  await api.settle?.();if(token!==generation)return false;
+  const gm=api.gm(),state=new Uint8Array(gm.getState()).slice(),gate=pending(state);
+  if(!gate)throw Error('This battle is no longer waiting. Reload your save to try again.');
+  // Both options are committed together, while the native encounter gate waits.
+  // Do not edit enemy records or multiply rewards in JavaScript.
+  state[gate.w+0x1391]=value;state[gate.w+0x1c60]=exponent;
+  await Promise.resolve(gm.loadState(state));if(token!==generation)return false;
+  api.resetFrame();api.release();api.resume();
+  let accepted=false;const end=Date.now()+2500;
+  while(Date.now()<end){
+   await wait(20);if(token!==generation)return false;
+   const live=new Uint8Array(gm.getState()),w=chunk(live,'WRM',8192);
+   if(w>=0&&same(live,w+0x1ef8,[87,54,52,66])&&live[w+0x1391]===value&&live[w+0x1c60]===exponent&&live[w+0x1390]===0){accepted=true;break;}
+  }
+  if(!accepted)throw Error('The game has not accepted both choices yet. Please try again.');
+  last=value;lastStrength=exponent;try{localStorage.setItem(KEY,JSON.stringify({count:value,strength:exponent}));}catch{}
+  dialog.hidden=true;api.status(`Battle started. Enemy BP & HP ${2**exponent}×; victory BP ${2**exponent}×.`);return true;
+ }catch(error){if(token===generation){api.pause();feedback.textContent=error.message||'Could not start this battle.';}return false;}
+ finally{if(token===generation){busy=false;allButtons().forEach(b=>b.disabled=false);}}
+}
+function radioGroup(label,choices,key,buttons,onSelect){
+ const group=document.createElement('div');group.className='enemy-strength-options';group.setAttribute('role','radiogroup');group.setAttribute('aria-label',label);
+ for(const [value,title,description]of choices){
+  const button=document.createElement('button');button.type='button';button.setAttribute('role','radio');button.setAttribute('aria-label',title);button.dataset[key]=String(value);button.onclick=()=>{if(busy)return;onSelect(value);refresh();};
+  const strong=document.createElement('strong');strong.textContent=title;button.append(strong);
+  if(description){const small=document.createElement('span');small.textContent=description;button.append(small);}
+  buttons.push(button);group.append(button);
+ }
+ group.addEventListener('keydown',event=>{
+  if(busy||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+  const at=buttons.indexOf(document.activeElement);if(at<0)return;event.preventDefault();
+  const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(at+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1)+buttons.length)%buttons.length;
+  buttons[next].click();buttons[next].focus();
+ });
+ return group;
+}
+function start(options){
+ api=options;if(timer)clearInterval(timer);
+ if(!dialog){
+  dialog=document.createElement('section');dialog.id='dbz-enemy-strength-choice';dialog.hidden=true;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','dbz-enemy-strength-title');dialog.setAttribute('aria-describedby','dbz-enemy-strength-summary');
+  const title=document.createElement('h2');title.id='dbz-enemy-strength-title';title.textContent='Choose this battle';
+  const countTitle=document.createElement('h3');countTitle.textContent='Enemy count';
+  const countGroup=radioGroup('Enemy count',counts,'choice',countButtons,value=>{selected=value;});
+  const strengthTitle=document.createElement('h3');strengthTitle.textContent='Enemy strength';
+  const strengthGroup=radioGroup('Enemy BP and HP multiplier',[0,1,2,3,4,5,6,7].map(value=>[value,`${2**value}×`,value===0?'Normal':'']),'strength',strengthButtons,value=>{strength=value;});
+  summary=document.createElement('p');summary.id='dbz-enemy-strength-summary';summary.className='enemy-strength-summary';summary.setAttribute('aria-live','polite');
+  feedback=document.createElement('p');feedback.className='enemy-strength-feedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+  startButton=document.createElement('button');startButton.type='button';startButton.className='enemy-strength-start';startButton.textContent='Start battle';startButton.onclick=()=>choose();
+  const note=document.createElement('p');note.className='enemy-strength-note';note.textContent='Choose again before each battle. Larger battles continue in groups of up to 100, with victory after the full total is defeated. HP caps at 65,534. BP and rewards use unsigned 64-bit values. Scripted invulnerability is preserved. Piccolo’s duplicate training stays one-on-one.';
+  dialog.append(title,countTitle,countGroup,strengthTitle,strengthGroup,summary,feedback,startButton,note);document.body.append(dialog);
+  dialog.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const available=allButtons().filter(b=>!b.disabled&&b.tabIndex!==-1),first=available[0],end=available[available.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();end?.focus();}else if(!event.shiftKey&&document.activeElement===end){event.preventDefault();first?.focus();}});
+ }
+ timer=setInterval(poll,80);poll();
+}
+return {pending,start,reset,choose,isOpen:()=>!!dialog&&!dialog.hidden,inspect:()=>({open:!!dialog&&!dialog.hidden,busy,last,lastStrength,selected,strength})};
+};
+})();
+
+</script>
+<script src="/dbz-wide64-v21-adapter.js?v=197"></script><script src="/dbz-wide64-v21-cards.js?v=197-no-scouter-1"></script><script src="/dbz-wide64-v21-panel.js?v=197-live-enemy-stats-2"></script><script src="/dbz-wide64-v21-training.js?v=197"></script><script src="/dbz-wide64-v21-enemy-info.js?v=197-full-digits-1"></script><script src="/dbz-wide64-v21-nameplates.js?v=197-nameplates-2"></script><script src="/dbz-wide64-v21-selection.js?v=197-pointer3"></script><script src="/dbz-wide64-v21-awakening.js?v=197"></script><script src="/dbz-wide64-v21-blast-animation.js?v=197-layout2"></script><script src="/dbz-wide64-v21-blast-controller.js?v=197-pointer3"></script><script src="/dbz-wide64-v21-victory.js?v=197"></script>
+<script src="/dbz2-hd-map.js"></script>
+<script src="/dbz2-hd-motion.js"></script>
+<script src="/dbz2-hd-cards.js"></script>
+<script src="/dbz2-hd-render.js"></script>
+<script>
+// The bundled emulator probes recording formats even with recording controls hidden.
+// Report unavailable codecs in WebViews without MediaRecorder. Never replace a native recorder.
+if (typeof window.MediaRecorder === 'undefined') {
+  window.MediaRecorder = Object.freeze({isTypeSupported: () => false});
+}
+/* Adapter pinned to the bundled EmulatorJS 4.2.3 API. */
+
+(()=>{
+
+ const origin=location.origin;
+ const WIDE64_ID=window.DreamWide64.ROM,WIDE64_NAME="Dragon Ball Z II · Continuous Wave HD",WIDE64_RELEASE=197;
+
+ const send=(type,extra={},transfer)=>parent.postMessage({channel:"nes-dream",type,...extra},origin,transfer||[]);
+
+ let menuPaused=false,backgroundPaused=false,trainingPauseRequest=0;
+ let loaded=false,engine=null,romUrl=null,started=false,selectedSpeed=1,specialBusy=false,specialMode="normal",specialPending=null;
+ // iOS may suspend EmulatorJS audio after asynchronous startup. A real tap
+ // carries the user activation needed to resume the AudioContext.
+ const unlockMobileAudio=()=>{const audio=window.EJS_emulator?.Module?.AL?.currentCtx?.audioCtx;if(audio?.state==='suspended'){const resumed=audio.resume?.();resumed?.catch?.(()=>{});}};
+ document.addEventListener('pointerdown',unlockMobileAudio,true);
+ document.addEventListener('touchstart',unlockMobileAudio,{capture:true,passive:true});
+ document.addEventListener('click',unlockMobileAudio,true);
+ const specialGames={ [window.DreamWide64.ROM]:{name:"Dragon Ball Z II Wide64 v21",trick:"dbz-card-editor",english:true,enemyChoice:true,hundred:true,turbo:true,wide64:true} };
+ let specialGame=null,zeldaEnabled=false;
+ const specialButton=document.getElementById("special-button");
+ const showSpecialMode=()=>{if(specialButton){specialButton.textContent=zeldaEnabled?"ZELDA TRICKS":specialGame?.trick==="dbz-card-editor"?"EDIT CARDS":specialGame?.trick==="dbz-skills"?(specialGame.english?"ALL SKILLS":"全部招式"):specialGame?.trick==="bullet-settings"?"SPECIAL · BULLETS":specialGame?.trick==="skill-upgrade"?"Open LIVE Power edition":specialPending?"SUPER · WAIT":specialMode==="unknown"?"SUPER · TOGGLE":`SUPER · ${specialMode==="high"?"ON":"OFF"}`;specialButton.setAttribute('aria-label',zeldaEnabled?'Zelda Tricks':specialGame?.trick==='dbz-card-editor'?'Edit card attack, defense and middle symbol':'Use this game special trick');}};
+ // The browser core wraps its Nestopia state, unlike standalone Nestopia.
+ // Find the NES RAM chunk instead of relying on a fixed save-state offset.
+ // The final three internal RAM bytes are reserved for SUPER. Music owns $07FC.
+ const superRamStart=state=>{if(!state||state.length<2200)return -1;let nestopia=-1;for(let i=0;i<Math.min(64,state.length-4);i++)if(state[i]===78&&state[i+1]===83&&state[i+2]===84&&state[i+3]===26){nestopia=i;break;}if(nestopia<0)return -1;for(let i=nestopia+8;i<Math.min(nestopia+512,state.length-2057);i++)if(state[i]===82&&state[i+1]===65&&state[i+2]===77&&state[i+3]===0&&state[i+4]===1&&state[i+5]===8&&state[i+6]===0&&state[i+7]===0)return i+9;return -1;};
+ const readSuperMode=gm=>{try{const state=gm.getState(),start=superRamStart(state);return start<0?null:state[start+0x7fd]===165?"high":"normal";}catch{return null;}};
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const runSpecial=async()=>{
+  if(!started||window.DreamWide64Awakening?.isOpen()||window.DreamEnemies?.isOpen()||(!specialGame&&!zeldaEnabled)||specialBusy||specialPending)return;
+  if(zeldaEnabled){window.DreamZelda.open();return;}
+  if(specialGame.trick==="dbz-card-editor"){try{await window.DreamWide64Training?.reset();window.DreamCards?.open();}catch(error){send("operation-error",{text:error.message||"Resume training before editing cards."});}return;}
+  if(specialGame.trick==="dbz-skills"){window.DreamSkills?.open();return;}
+  if(specialGame.trick==="bullet-settings"){send("special-settings");return;}
+  if(specialGame.trick==="skill-upgrade"){document.getElementById("special-help-upgrade").hidden=false;return;}
+  const gm=window.EJS_emulator?.gameManager;
+  if(!gm?.getState||!gm?.setCheat||!gm?.resetCheat){send("operation-error",{text:"The game is not ready yet."});return;}
+  specialBusy=true;specialButton?.classList.add("busy");
+  try{
+    window.DreamTouch?.releaseAll();
+    const before=readSuperMode(gm);
+    if(before===null)throw new Error("Cannot read SUPER state from this NES core.");
+   const target=before==="high"?"normal":"high",code=target==="high"?"07FD:A5":"07FD:00";
+   // Nestopia's raw RAM cheats apply on every emulated frame, including
+   // cutscenes. Briefly mark the open stat panel dirty, then keep only mode.
+   gm.resetCheat();
+   gm.setCheat(0,true,code);
+   gm.setCheat(1,true,"07FE:01");
+   const frame=gm.getFrameNum?.();
+   for(let i=0;i<20;i++){await delay(25);if(Number.isFinite(frame)&&gm.getFrameNum?.()-frame>=2)break;}
+   gm.resetCheat();
+   gm.setCheat(0,true,code);
+   let after=readSuperMode(gm);
+   for(let i=0;i<20&&after!==target;i++){await delay(25);after=readSuperMode(gm);}
+   specialMode=after??"unknown";
+   if(after!==target){specialPending=target;send("status",{text:"SUPER is ready and will apply when play resumes."});const watch=()=>{if(!specialPending)return;const current=readSuperMode(gm);if(current===target){specialMode=target;specialPending=null;showSpecialMode();send("status",{text:`Team super ability ${target==="high"?"ON":"OFF"}.`});}else setTimeout(watch,500);};setTimeout(watch,500);}
+   else send("status",{text:`Team super ability ${target==="high"?"ON":"OFF"}.`});
+  }catch(error){send("operation-error",{text:error.message||"Could not switch team ability."});}
+  finally{specialBusy=false;specialButton?.classList.remove("busy");showSpecialMode();}
+ };
+ specialButton?.addEventListener("click",runSpecial);
+ document.getElementById("special-help-upgrade-close")?.addEventListener("click",()=>{document.getElementById("special-help-upgrade").hidden=true;});
+ document.getElementById("special-upgrade-open")?.addEventListener("click",()=>send("special-upgrade"));
+
+ // Native uploads supply artwork pixels; do not force costly GPU buffer preservation.
+
+ const fail=message=>{send("error",{text:message});const status=document.getElementById("status");if(status)status.textContent=message;};
+
+ const thumbnailCanvas=()=>{
+  if(engine&&window.DreamFrameSource?.pixels?.byteLength===256*240*4){const canvas=document.createElement("canvas"),frame=window.DreamFrameSource;canvas.width=256;canvas.height=240;canvas.getContext("2d")?.putImageData(new ImageData(new Uint8ClampedArray(frame.pixels),256,240),0,0);return canvas;}
+  if(!window.EJS_emulator?.Module)return window.EJS_emulator?.canvas||null;
+  return null;
+ };
+ const nativeThumbnail=async()=>{
+  const gm=window.EJS_emulator?.gameManager;
+  const canvas=thumbnailCanvas();if(canvas){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob||blob.size>512*1024)return null;return new Uint8Array(await blob.arrayBuffer());}
+  // The bundled native helper polls forever if its paused core never writes a file.
+  // Bound that polling here so a missing preview cannot leave a timer running.
+  if(gm?.functions?.screenshot&&gm.FS){try{gm.FS.unlink('/screenshot.png');}catch{}gm.functions.screenshot();const end=performance.now()+650;do{try{return gm.FS.readFile('/screenshot.png');}catch{}await new Promise(resolve=>setTimeout(resolve,50));}while(performance.now()<end);return null;}
+  if(!gm?.screenshot)return null;const raw=await gm.screenshot(),bytes=raw instanceof Uint8Array?raw:new Uint8Array(raw);return bytes.byteLength&&bytes.byteLength<=512*1024?bytes:null;
+ };
+ const snapshot=async(reason,slot,requestId)=>{
+
+  if(!started)return;
+
+  try{await window.DreamGroupBlast?.whenSettled();await window.DreamWide64Awakening?.whenSettled();await window.DreamWide64Training?.whenSettled();await window.DreamCards?.whenSettled();const rawState=window.EJS_emulator?.gameManager?.getState();const state=rawState&&window.DreamWide64Training?window.DreamWide64Training.sanitize(rawState):rawState;if(!state?.byteLength)throw new Error("No save data available yet");const bytes=state.buffer.slice(state.byteOffset,state.byteOffset+state.byteLength);let thumbnail=null;try{thumbnail=await Promise.race([nativeThumbnail(),new Promise(resolve=>setTimeout(()=>resolve(null),750))]);}catch{}const payload={reason,slot,requestId,bytes};const transfers=[bytes];if(thumbnail&&thumbnail.byteLength<=512*1024){payload.thumbnail=thumbnail.buffer.slice(thumbnail.byteOffset,thumbnail.byteOffset+thumbnail.byteLength);transfers.push(payload.thumbnail);}send("state",payload,transfers);}
+
+  catch{send("operation-error",{text:"Could not save this state. Start the game and try again."});}
+
+ };
+
+ const screenShot=async()=>{try{if(!started)throw new Error('Start the game first.');const grouped=document.getElementById('dbz-group-blast');if(window.DreamGroupBlast?.coversScreen()&&grouped){const blob=await new Promise(resolve=>grouped.toBlob(resolve,'image/png'));const buffer=await blob.arrayBuffer();send('screenshot',{bytes:buffer},[buffer]);return;}const gm=window.EJS_emulator?.gameManager;if(!gm?.screenshot)throw new Error('Screenshot is not ready.');let raw;if(engine&&window.DreamFrameSource){const captured=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{window.DreamFrameSource.captureCanvasOnce=null;reject(new Error("Screenshot timed out. Resume the game and try P again."));},2000);window.DreamFrameSource.captureCanvasOnce=value=>{clearTimeout(timeout);resolve(value);};});const canvas=document.createElement("canvas");canvas.width=captured.width;canvas.height=captured.height;const context=canvas.getContext("2d");context.putImageData(new ImageData(captured.pixels,captured.width,captured.height),0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));raw=new Uint8Array(await blob.arrayBuffer());}else raw=await gm.screenshot();let bytes=raw instanceof Uint8Array?raw:new Uint8Array(raw);if(engine?.overlay&&getComputedStyle(engine.overlay).display!=="none"){const bitmap=await createImageBitmap(new Blob([bytes],{type:"image/png"}));const out=document.createElement("canvas");out.width=Math.max(bitmap.width,engine.overlay.width);out.height=Math.max(bitmap.height,engine.overlay.height);const ctx=out.getContext("2d");ctx.drawImage(bitmap,0,0,out.width,out.height);ctx.drawImage(engine.overlay,0,0,out.width,out.height);bitmap.close();const blob=await new Promise(resolve=>out.toBlob(resolve,"image/png"));bytes=new Uint8Array(await blob.arrayBuffer());}const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);send("screenshot",{bytes:buffer},[buffer]);}catch(error){send("operation-error",{text:error.message||"Could not take a screenshot."});}};
+ const editable=target=>!!target?.closest?.('input,textarea,[contenteditable="true"]');
+ // Game-wide selection and core keyboard handlers must not own form input.
+ for(const type of ['selectstart','contextmenu','dragstart'])addEventListener(type,event=>{if(!editable(event.target))event.preventDefault();});
+ addEventListener('selectionchange',()=>{if(editable(document.activeElement))return;const selection=window.getSelection?.();if(selection?.rangeCount)selection.removeAllRanges();});
+ for(const type of ['keydown','keyup','keypress'])addEventListener(type,event=>{
+  if(!event.target?.closest?.('#dbz-card-editor input')||event.key==='Escape')return;
+  event.stopImmediatePropagation();
+  if(type==='keydown'&&event.key==='Enter'){event.preventDefault();event.target.blur();}
+ },true);
+ for(const button of document.querySelectorAll?.('[data-action]')||[])button.addEventListener('click',()=>{if(button.dataset.action==='screenshot')screenShot();else if(started)send('save-menu');});
+
+
+ let blastFast=false,sceneryCapture=false,sceneryTimer=null,mapMode=false,mapBoost=false,blastVsync=null;
+ const effectiveSpeed=()=>mapMode?1:selectedSpeed;
+ // $31=1 is destination selection; A enters $31=3 and the ship already moves.
+ const updateMapPace=()=>{const e=window.EJS_emulator;if(!started||!e?.gameManager||blastFast)return;try{const state=e.gameManager.getState(),r=window.DreamWide64.chunk(state,'RAM',2048),onMap=state[r+0x2e]===6,travelling=onMap&&state[r+0x30]===3&&state[r+0x31]>=3,next=onMap&&!travelling;if(next!==mapMode){mapMode=next;mapBoost=false;document.body.dataset.mapPace=next?'1':'selected';send('map-pace',{value:document.body.dataset.mapPace});void applySpeed(selectedSpeed).catch(()=>{});}}catch{}};
+ setInterval(updateMapPace,32);
+ window.DreamMapPace={inspect:()=>({mapMode,mapBoost,selectedSpeed,effectiveSpeed:effectiveSpeed()})};
+ const advanceBlast=()=>{const e=window.EJS_emulator;e.play();if(blastFast&&!sceneryCapture&&!menuPaused&&!backgroundPaused&&!confirmationLocks){e.gameManager.setFastForwardRatio(0);e.isFastForward=true;e.gameManager.toggleFastForward(1);}};
+ let speedRequest=0,directionHeld=false,directionTimer=null,confirmationLocks=0;
+ const beginConfirmation=()=>{confirmationLocks++;++speedRequest;const e=window.EJS_emulator;e.gameManager.toggleFastForward(0);e.isFastForward=false;return ()=>{confirmationLocks=Math.max(0,confirmationLocks-1);};};
+ const applySpeed=async value=>{const request=++speedRequest,emulator=window.EJS_emulator,gm=emulator?.gameManager;if(!gm)throw new Error("The game is not ready yet.");selectedSpeed=value;const actual=effectiveSpeed();gm.toggleSlowMotion(0);emulator.isSlowMotion=false;gm.toggleFastForward(0);emulator.isFastForward=false;gm.setFastForwardRatio(blastFast?0:actual);send("speed",{value});if(blastFast||actual>1){await new Promise(resolve=>setTimeout(resolve,34));if(request!==speedRequest||menuPaused||backgroundPaused||emulator.paused||confirmationLocks||sceneryCapture||directionHeld||directionTimer!==null)return;emulator.isFastForward=true;gm.toggleFastForward(1);}};
+ const captureScenery=()=>{if(sceneryCapture||window.DreamGroupBlastVisual?.hasEnvironment?.())return false;sceneryCapture=true;++speedRequest;const e=window.EJS_emulator;e.gameManager.toggleFastForward(0);e.isFastForward=false;const finish=()=>{if(!sceneryCapture)return;sceneryCapture=false;clearTimeout(sceneryTimer);if(window.DreamFrameSource)window.DreamFrameSource.onSceneryCaptured=null;void applySpeed(selectedSpeed).catch(()=>{});};if(window.DreamFrameSource)window.DreamFrameSource.onSceneryCaptured=finish;sceneryTimer=setTimeout(finish,2000);return true;};
+ // Input duration is bounded in the controller layer without changing playback speed.
+ // The core must process one normal frame before re-enabling a changed ratio.
+ const resumeGame=(allowChoice=false)=>{if(window.DreamSkills?.isOpen()&&!window.DreamSkills?.isConfirming())return;if(window.DreamGroupBlast?.isOpen()||window.DreamWide64Awakening?.isOpen())return;if(!allowChoice&&window.DreamEnemies?.isOpen())return;window.EJS_emulator?.play?.();void applySpeed(selectedSpeed).catch(()=>{});};
+
+ addEventListener("error",event=>{if(!loaded)return;console.error("Player error",event.message);send("error",{text:"The player encountered an error. Return to your library and reopen the game."});});
+
+ addEventListener("message",async event=>{
+
+  if(event.origin!==origin||event.source!==parent||event.data?.channel!=="nes-dream")return;
+
+  const d=event.data;
+
+  if(d.type==="wide64-panel"){if(started&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen())window.DreamWide64Panel.open();return;}
+  if(d.type==="touch-settings"){const rates=d.rates?window.DreamTouch?.settings(d.rates):window.DreamTouch?.getSettings();send("touch-settings",{rates});return;}
+  if(d.type==="zelda-tricks"){if(started&&zeldaEnabled)window.DreamZelda.open();return;}
+  if(d.type==="power-info"){send("power-info",window.EJS_emulator?.gameManager?.getPowerInfo?.()||{});return;}
+  if(d.type==="power-options"){window.EJS_emulator?.gameManager?.setPowerOptions?.(d.options||{});send("power-info",window.EJS_emulator?.gameManager?.getPowerInfo?.()||{});return;}
+  if(d.type==="resume-play"){++trainingPauseRequest;menuPaused=false;backgroundPaused=false;if(window.DreamGroupBlast?.isOpen())window.DreamGroupBlast.resume();else resumeGame();if(!blastFast)engine?.resume();return;}
+  if(d.type==="screenshot"){await screenShot();return;}
+  if(d.type==="snapshot"){if(d.reason==="export"){snapshot("export");return;}if(d.reason==="manual"&&Number.isInteger(d.slot)&&d.slot>=1&&d.slot<=100)snapshot("manual",d.slot);return;}
+
+  if(d.type==="load-state"){if(!started||specialGame?.wide64!==true){send("operation-error",{text:"Open Wide64 v21 before loading its saves."});return;}try{if(!(d.bytes instanceof ArrayBuffer)||d.bytes.byteLength<16||d.bytes.byteLength>16*1024*1024)throw Error("Invalid");const validated=await window.DreamWide64.upgradeState(d.bytes);await window.DreamWide64Training?.reset({discard:true});window.DreamGroupBlast?.reset();window.DreamWide64Victory?.reset();window.DreamWide64Awakening.reset();window.DreamWide64Panel.reset();window.DreamEnemies?.reset();window.DreamInput?.reset();window.DreamLargeBattle?.reset();window.DreamSkills?.reset();window.DreamScouter?.reset();window.DreamCards?.reset();window.DreamTouch?.releaseAll();await Promise.resolve(window.EJS_emulator.gameManager.loadState(validated));engine?.resetFrame();specialMode=readSuperMode(window.EJS_emulator.gameManager)??"unknown";showSpecialMode();send("loaded-state",{slot:d.slot});}catch{send("operation-error",{text:"Could not load that save state. It may not belong to this game."});}return;}
+
+  if(d.type==="speed"){try{await applySpeed([1,2,3,4,5,6,7,8].includes(d.value)||([16,32].includes(d.value)&&specialGame?.hundred)||([64,128,256,512,1024].includes(d.value)&&specialGame?.turbo)?d.value:1);}catch{send("operation-error",{text:"Could not change speed before the game is ready."});}return;}
+
+  if(d.type==="retry-art"){if(engine){engine.metrics.recoveries=0;await engine.retry();}return;}
+
+  if(d.type==="art"){engine?.setEnabled(d.value===true);return;}
+
+  if(d.type==="pause"){const request=++trainingPauseRequest;try{await window.DreamGroupBlast?.whenSettled();await window.DreamWide64Awakening?.whenSettled();await window.DreamCards?.whenSettled();await window.DreamWide64Training?.reset();}catch(error){send("operation-error",{text:error.message||"Resume the game before saving this training choice."});}if(request!==trainingPauseRequest)return;menuPaused=true;window.DreamTouch?.releaseAll();window.EJS_emulator?.pause?.();return;}
+
+  if(d.type!=="load"||loaded)return;
+
+  loaded=true;
+
+  try{
+
+   const incoming=d.game;
+   if(incoming?.id!==WIDE64_ID)throw Error("Open this edition in its matching player.");
+   const game=incoming;if(!(game.bytes instanceof ArrayBuffer))throw Error("Invalid ROM bytes.");const romBytes=new Uint8Array(game.bytes).slice();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",romBytes)),v=>v.toString(16).padStart(2,"0")).join("");
+   if(hash!==WIDE64_ID)throw Error("The ROM does not match this Wide64 revision.");
+   if(window.DreamWide64Training?.ROM!==WIDE64_ID)throw Error("The A-training helper did not load.");
+   window.DreamEnemies=window.DreamWide64;window.DreamCards=window.DreamWide64Cards;window.DreamLargeBattle.ROM=game.id;
+   window.DreamWide64.prepareRom(romBytes);const recoverNail=false;
+   document.body.dataset.wide64Rom=WIDE64_ID;document.body.dataset.wide64Release=String(WIDE64_RELEASE);
+   const identity=document.getElementById("es28-runtime-identity");if(identity)identity.textContent=`${WIDE64_NAME} · Player ${WIDE64_RELEASE} · verified`;
+   send("edition-verified",{romId:WIDE64_ID,release:WIDE64_RELEASE,name:WIDE64_NAME});
+   romUrl=URL.createObjectURL(new Blob([romBytes]));
+   specialGame=specialGames[game.id]||null;document.body.classList.toggle("special-enabled",!!specialGame);document.body.classList.toggle("dbz-wide64-edition",specialGame?.wide64===true);showSpecialMode();
+
+   if((await import("/power-core/contra.js?v=67")).isPowerRom(game.id)){
+    const {startPowerPlayer}=await import("/power-player.js?v=120");
+    await startPowerPlayer(game,(type,extra)=>{if(type==="started"){started=true;}send(type,extra);});if(d.diagnostics)setInterval(()=>send('diagnostics',{value:{sampledAt:performance.now(),coreFrame:window.EJS_emulator.gameManager.getFrameNum(),audio:window.EJS_emulator.gameManager.getAudioInfo()}}),1000);return;
+   }
+
+   engine=new (game.id===window.DBZSourceEnglish?.ROM||game.id===window.DreamCards?.ROM||game.id===window.DreamLargeBattle?.ROM?window.DBZSourceEnglish.EnglishPlayer:game.id===window.DBZEnglish?.ROM?window.DBZEnglish.EnglishPlayer:game.id===window.CT2English?.ROM?window.CT2English.EnglishPlayer:window.DreamArtwork)({gameId:game.id,turboPerformance:!!specialGame?.turbo,battleThrottle:()=>!!specialGame?.turbo&&selectedSpeed>=256&&window.EJS_emulator?.isFastForward&&!window.EJS_emulator?.paused&&!menuPaused&&!backgroundPaused&&!confirmationLocks&&!!window.DreamLargeBattle?.animation(),overlay:document.getElementById("art-layer"),canvas:null,onDisplay:state=>send("art-state",state),onStatus:text=>{send("status",{text});const el=document.getElementById("status");if(el)el.textContent=text;}});engine.enabled=d.art!==false;window.dreamArtwork=engine;
+
+   await engine.prepare();await window.DreamWide64Awakening.ready;
+
+   const ordinaryCore=await import('/standard-player.js?v=120');
+   const mapper=(romBytes[6]>>4)|(romBytes[7]&240);
+   if(!engine.rules.length&&!specialGame&&ordinaryCore.supportedSoftwareMapper(mapper)&&new URLSearchParams(location.search).get('video')!=='legacy'){
+    engine=null;window.dreamArtwork=null;zeldaEnabled=!!window.DreamZelda?.supports(game.id);if(zeldaEnabled){document.body.classList.add("special-enabled");showSpecialMode();}const {startStandardPlayer}=ordinaryCore;
+    await startStandardPlayer(game,(type,extra)=>{if(type==='started'){started=true;}send(type,extra);});return;
+   }
+
+
+   // Edition-only binaries plus database bypass prevent original-key/buildStart cache reuse.
+   window.EJS_disableDatabases=true;
+   window.EJS_paths={"nestopia-wasm.data":"/emulator/data/cores/nestopia-wide64-wasm.data","nestopia-legacy-wasm.data":"/emulator/data/cores/nestopia-wide64-legacy-wasm.data"};
+   Object.assign(window,{EJS_player:"#game",EJS_core:"nestopia",EJS_pathtodata:"/emulator/data/",EJS_gameUrl:romUrl,EJS_gameName:game.name+"-"+game.id.slice(0,12),EJS_gameID:parseInt(game.id.slice(0,7),16),EJS_color:"#ff684f",EJS_backgroundColor:"#080a10",EJS_language:"en-US",EJS_disableAutoLang:false,EJS_startOnLoaded:false,EJS_startButtonName:"Play game",EJS_VirtualGamepadSettings:[{"type":"button","text":"B","id":"b","location":"right","right":75,"top":70,"bold":true,"input_value":0},{"type":"button","text":"A","id":"a","location":"right","right":5,"top":70,"bold":true,"input_value":8},{"type":"dpad","id":"dpad","location":"left","left":"50%","right":"50%","joystickInput":false,"inputValues":[4,5,6,7]},{"type":"button","text":"Start","id":"start","location":"center","left":60,"fontSize":15,"block":true,"input_value":3},{"type":"button","text":"Select","id":"select","location":"center","left":-5,"fontSize":15,"block":true,"input_value":2}],EJS_threads:false,EJS_volume:.6,EJS_defaultOptions:{"vsync":"disabled","virtual-gamepad":"disabled","ff-ratio":"2","fastForward":"disabled","slowMotion":"disabled","shader":"disabled","nestopia_overscan_v_top":"0","nestopia_overscan_v_bottom":"0","nestopia_palette":"canonical"},EJS_Buttons:{volume:false,saveState:false,loadState:false,saveSavFiles:false,loadSavFiles:false,gamepad:false,settings:false,fullscreen:false,exitEmulation:false,screenRecord:false,cheat:false,netplay:false}});
+
+   window.EJS_ready=()=>{
+   // WebKit can report a mobile screen before the optional internal pad is created.
+   // Keep its hidden menu target available to EmulatorJS during settings initialization.
+   const elements=window.EJS_emulator?.elements;
+   if(elements && !elements.menuToggle)elements.menuToggle=document.createElement('button');
+   if(specialGame?.trick==='dbz-card-editor'&&window.EJS_emulator)window.EJS_emulator.checkStarted=()=>{};const launch=document.querySelector('.ejs_start_button');if(launch){launch.setAttribute('role','button');launch.tabIndex=0;launch.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();launch.click();}});}send("status",{text:"Tap Play game to start"});};
+
+   window.EJS_onGameStart=async()=>{window.DreamWide64Victory.start({gm:()=>window.EJS_emulator.gameManager,active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamWide64Panel?.isOpen(),release:()=>window.DreamTouch?.releaseAll()});window.DreamGroupBlast.start({captureScenery,fastCalculation:enabled=>{if(blastFast===enabled)return;blastFast=enabled;const emulator=window.EJS_emulator;if(enabled){blastVsync=emulator.getSettingValue('vsync')!=='disabled';emulator.gameManager.setVSync(false);}else if(blastVsync!==null){emulator.gameManager.setVSync(blastVsync);blastVsync=null;}if(window.DreamFrameSource)window.DreamFrameSource.suppressDisplay=enabled;if(enabled)engine?.suspend();else engine?.resume();for(const layer of [engine?.canvas,engine?.overlay])if(layer)layer.style.visibility=enabled?'hidden':'';void applySpeed(selectedSpeed).catch(()=>{});},gm:()=>window.EJS_emulator.gameManager,active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamWide64Awakening?.isOpen()&&!window.DreamEnemies?.isOpen()&&!window.DreamWide64Panel?.isOpen(),release:()=>window.DreamTouch?.releaseAll(),pause:()=>window.EJS_emulator.pause(),advance:advanceBlast,resume:()=>{if(!menuPaused&&!backgroundPaused){advanceBlast();if(!blastFast)void applySpeed(selectedSpeed).catch(()=>{});}},beginConfirmation,resetFrame:()=>engine?.resetFrame(),status:text=>send('status',{text})});window.DreamWide64Awakening.start({gm:()=>window.EJS_emulator.gameManager,active:()=>started&&!menuPaused&&!backgroundPaused&&(!window.DreamSkills?.isOpen()||window.DreamSkills?.isConfirming())&&window.DreamGroupBlast?.canYieldForAwakening(),release:()=>window.DreamTouch?.releaseAll(),pause:()=>window.EJS_emulator.pause(),advance:()=>window.EJS_emulator.play(),resume:()=>{if(!menuPaused&&!backgroundPaused){if(window.DreamGroupBlast?.isOpen())window.DreamGroupBlast.resume();else resumeGame();}},beginConfirmation,resetFrame:()=>engine?.resetFrame(),status:text=>send('status',{text})});window.DreamWide64Panel.start({gm:()=>window.EJS_emulator.gameManager,release:()=>window.DreamTouch?.releaseAll(),pause:()=>window.EJS_emulator.pause(),resume:()=>{if(!menuPaused&&!backgroundPaused)resumeGame();},settle:()=>window.DreamWide64Training.reset(),beginConfirmation,resetFrame:()=>engine?.resetFrame()});window.DreamWide64Training.start({rom:WIDE64_ID,showToggle:false,gm:()=>window.EJS_emulator.gameManager,ramStart:superRamStart,active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen()&&!document.hidden&&document.getElementById("dbz-card-editor")?.hidden!==false&&!window.DreamEnemies?.isOpen()&&!window.DreamWide64Panel?.isOpen(),getCardCheats:()=>window.DreamCards?.inspect?.().gameCheats||[],settleCards:()=>window.DreamCards?.whenSettled(),beginConfirmation,resume:()=>{if(!menuPaused&&!backgroundPaused&&!document.hidden)resumeGame();},resetFrame:()=>engine?.resetFrame(),status:text=>send("status",{text})});window.DreamInput?.attach(window.EJS_emulator.gameManager);window.DreamInput?.setActivityListener(null);window.DreamInput?.setInputListener(updateMapPace);started=true;if(game.id===window.DreamEnemies?.ROM)window.DreamEnemies.start({gm:()=>window.EJS_emulator.gameManager,active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen(),release:()=>window.DreamTouch?.releaseAll(),pause:()=>window.EJS_emulator.pause(),resume:()=>{if(!menuPaused&&!backgroundPaused)resumeGame(true);},settle:()=>window.DreamCards?.whenSettled(),resetFrame:()=>engine?.resetFrame(),status:text=>send("status",{text})});if(game.id===window.DreamLargeBattle?.ROM)window.DreamLargeBattle.start({gm:()=>window.EJS_emulator.gameManager,active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen()&&!window.DreamEnemies?.isOpen()&&!window.DreamWide64Panel?.isOpen()});if(specialGame?.trick==="dbz-card-editor")window.DreamCards?.start({isPaused:()=>!!window.EJS_emulator?.paused,gm:()=>window.EJS_emulator.gameManager,ramStart:superRamStart,release:()=>window.DreamTouch?.releaseAll(),pause:()=>window.EJS_emulator.pause(),resume:()=>{if(!menuPaused&&!backgroundPaused)resumeGame();},active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen()&&!window.DreamEnemies?.isOpen()&&!window.DreamWide64Panel?.isOpen()&&!window.DreamWide64Training?.ownsCards(),resetFrame:()=>engine?.resetFrame(),status:text=>send("status",{text})});if(specialGame?.trick==="dbz-skills"||specialGame?.trick==="dbz-card-editor")window.DreamSkills?.start({beginConfirmation,nativeConfirmation:(recoverNail||specialGame?.limit256||specialGame?.wide64)?window.DreamSkillConfirm:null,english:!!specialGame.english,gm:()=>window.EJS_emulator.gameManager,ramStart:superRamStart,release:()=>window.DreamTouch?.suspendRapid(),pause:()=>{window.EJS_emulator.pause();engine?.suspend();},resume:()=>{if(!menuPaused&&!backgroundPaused){if(!window.DreamSkills?.isOpen())engine?.resume();resumeGame();if(!window.DreamSkills?.isOpen())window.DreamTouch?.resumeRapid();}},active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen()&&!window.DreamEnemies?.isOpen()&&!window.DreamWide64Panel?.isOpen(),resetFrame:()=>engine?.resetFrame(),status:text=>send("status",{text})});if(specialGame?.english&&specialGame.trick==='dbz-card-editor')window.DreamScouter?.start({gm:()=>window.EJS_emulator.gameManager,ramStart:superRamStart,active:()=>started&&!menuPaused&&!backgroundPaused&&!window.DreamSkills?.isOpen()&&!window.DreamGroupBlast?.isOpen()&&!window.DreamWide64Awakening?.isOpen()});specialMode=readSuperMode(window.EJS_emulator?.gameManager)??"unknown";showSpecialMode();setTimeout(()=>{const gm=window.EJS_emulator?.gameManager;const width=gm?.getVideoDimensions("width");document.body.dataset.coreWidth=String(width);window.DreamTouch?.resize();if(Number(width)>0&&Number(width)!==256){window.EJS_emulator?.pause?.();engine?.stop();fail("This ROM could not run in the current NES core. Return to Library and try another .nes file.");}},1200);window.EJS_emulator?.toggleVirtualGamepad?.(false);applySpeed(1);window.DreamTouch?.start({tapActions:engine.rules.length>0,rapidLocks:true,rateMultiplier:code=>window.DreamWide64Training?.repeatMultiplier(code)||1,singleA:specialGame?.trick==="dbz-card-editor"});engine.canvas=window.EJS_emulator?.canvas||document.querySelector("#game canvas");engine.setEnabled(d.art!==false);await engine.start();if(d.diagnostics)setInterval(()=>send('diagnostics',{value:{sampledAt:performance.now(),speed:selectedSpeed,directionGuard:directionHeld||directionTimer!==null,fastForward:window.EJS_emulator?.isFastForward,coreFrame:window.EJS_emulator?.gameManager?.getFrameNum(),metrics:engine.metrics,uploads:window.DreamFrameSource?.uploads,colors:window.DreamFrameSource?.colors,seq:window.DreamFrameSource?.seq,firstPixel:window.DreamFrameSource?.pixels?Array.from(window.DreamFrameSource.pixels.slice(0,4)):null,canvas:{width:engine.canvas.width,height:engine.canvas.height,rect:engine.canvas.getBoundingClientRect().toJSON()},worker:!!engine.worker,overlay:engine.overlay.style.cssText}}),1000);send("touch-settings",{rates:window.DreamTouch?.getSettings()});send("started");};
+
+   const script=document.createElement("script");script.src="/emulator/data/loader.js";script.onerror=()=>fail("Could not load the emulator. Check your connection and reopen the game.");document.body.appendChild(script);
+
+  }catch(error){fail(error.message||"Could not load this game.");}
+
+ });
+
+ addEventListener("pagehide",event=>{if(event.persisted){backgroundPaused=!menuPaused;engine?.suspend();return;}engine?.stop();if(romUrl)URL.revokeObjectURL(romUrl);});
+
+ function resumeInterrupted(){if(!started||document.hidden||menuPaused)return;if(backgroundPaused||window.EJS_emulator?.paused){backgroundPaused=false;if(window.DreamGroupBlast?.isOpen())window.DreamGroupBlast.resume();else resumeGame();if(!blastFast&&!window.DreamSkills?.isOpen())engine?.resume();}}
+ addEventListener("pageshow",event=>{if(event.persisted){backgroundPaused=true;resumeInterrupted();}});
+ for(const event of ["pointerdown","click"])document.getElementById("touch-controls")?.addEventListener(event,resumeInterrupted,true);
+
+ addEventListener("visibilitychange",()=>{if(document.hidden){backgroundPaused=started&&!menuPaused;engine?.suspend();window.EJS_emulator?.pause?.();}else{resumeInterrupted();}});send("ready");
+
+})();
+
+</script>
+</body></html>
