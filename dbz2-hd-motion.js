@@ -7,9 +7,16 @@
     groupArt:0, groupInk:0, groupEffects:0, loaded:0, failed:0, last:[]};
   const fxPath = id => '/packs/remaster-v96/' + id + '.webp';
   let rules, assets, catalogue, setup, previous, result, groupInstalled = false;
-  const pending = new Set(), queue = [], unavailable = new Set();
-  const api = g.DreamHDMotion = {prepare, draw, groupBackground:null, inspect:() =>
-    ({...measurements, last:[...measurements.last], pending:pending.size, rules:rules?.length || 0})};
+  // Keep the cartridge, title and touch controls ahead of optional artwork.
+  // Only images inserted by this layer count against its LRU budget.
+  const pending=new Set(), queue=[], retryAt=new Map(), resident=new Map(), families=new Map();
+  const budget=10*1024*1024, openingParty=['gohan','krillin','yamcha','blue-enemy'];
+  let residentBytes=0, resolveIdle, warmed=false, lastRoster='', rosterNext=0;
+  const api = g.DreamHDMotion = {prepare, draw, warm, groupBackground:null, invalidate:null,
+    ready:Promise.resolve(), inspect:() =>
+    ({...measurements,last:[...measurements.last],pending:pending.size,queued:queue.length,
+      resident:resident.size,residentBytes,budget,atlases:pages.filter(Boolean).length,
+      rules:rules?.length || 0})};
   const json = async url => {
     const response = await fetch(url);
     if (!response.ok) throw new Error('Unavailable motion catalogue');
@@ -22,44 +29,101 @@
         catalogue = images.assets;
         assets = cache || new Map();
         rules = manifest.rules.filter(r => (r.motion && r.id !== 'map-spacecraft-v97') || r.heroCutin || r.cutin);
-        const urls = new Set(['/packs/remaster-v93/planet.webp',...manifest.effectSprites,
-          ...rules.map(r => r.image)]);
-        for (const key of urls) if (!assets.has(key)) queue.push(key);
-        // Never hold the start screen for a few dozen later encounters.
-        api.ready = Promise.all(Array.from({length:4}, loadNext));
+        for (const key of new Set(rules.map(r=>r.image))) {
+          const match=/(?:^|\/)(blue-enemy|green-enemy|brown|gold-enemy|pink|helmet|purple|gohan|goku|chiaotzu|yamcha|tien|krillin|piccolo|frieza|nail)-/.exec(key);
+          if(!match)continue;
+          if(!families.has(match[1]))families.set(match[1],[]);
+          families.get(match[1]).push(key);
+        }
+        for(const list of families.values())list.sort((a,b)=>priority(a)-priority(b));
         return true;
       }).catch(() => false);
   }
-  async function loadNext() {
-    while (queue.length) {
-      const key = queue.shift();
-      if (assets.has(key) || pending.has(key)) continue;
-      const item = catalogue[key];
-      if (!item || !/^\/packs\/playback\/[\da-f]+\.webp$/.test(item.url)) continue;
-      pending.add(key);
-      try {
-        const image = new Image();
-        image.decoding = 'async';
-        image.src = item.url;
-        await image.decode();
-        if (image.width !== item.width || image.height !== item.height) throw Error('Art size');
-        assets.set(key,image); measurements.loaded++;
-      } catch { unavailable.add(key); measurements.failed++; }
-      finally { pending.delete(key); }
+  function priority(name){
+    return /ready|guard|recoil|fire/.test(name)?0:/cutin/.test(name)?2:1;
+  }
+  function notify(){try{api.invalidate?.()}catch{}}
+  function request(key,urgent=false){
+    if(!catalogue || assets.has(key) || pending.has(key) || retryAt.get(key)>Date.now())return;
+    const item=catalogue[key];
+    if(!item||!/^\/packs\/playback\/[\da-f]+\.webp$/.test(item.url))return;
+    const at=queue.indexOf(key);
+    if(at>=0){if(urgent&&at)queue.unshift(queue.splice(at,1)[0]);return;}
+    if(!resolveIdle)api.ready=new Promise(resolve=>{resolveIdle=resolve;});
+    if(urgent)queue.unshift(key);else queue.push(key);
+    pump();
+  }
+  function pump(){
+    while(pending.size<2&&queue.length){
+      const key=queue.shift();
+      if(assets.has(key))continue;
+      pending.add(key);load(key);
     }
+    if(!queue.length&&!pending.size&&resolveIdle){resolveIdle();resolveIdle=null;}
+  }
+  async function load(key){
+    const item=catalogue[key];
+    try {
+      const image=new Image();
+      image.decoding='async';image.src=item.url;
+      await image.decode();
+      if(image.width!==item.width || image.height!==item.height)throw Error('Art size');
+      if(assets.has(key))return;
+      const bytes=image.width*image.height*4;
+      while(residentBytes+bytes>budget&&resident.size){
+        const [old,entry]=resident.entries().next().value;
+        if(assets.get(old)===entry.image)assets.delete(old);
+        resident.delete(old);residentBytes-=entry.bytes;
+      }
+      resident.set(key,{image,bytes});residentBytes+=bytes;
+      assets.set(key,image);measurements.loaded++;notify();
+    }catch{retryAt.set(key,Date.now()+6000);measurements.failed++;}
+    finally{pending.delete(key);pump();}
   }
   function art(key) {
-    if (assets?.has(key)) return assets.get(key);
-    if (queue.length && !pending.has(key) && !unavailable.has(key)) {
-      const at = queue.indexOf(key);
-      if (at > 0) queue.unshift(queue.splice(at,1)[0]);
+    const image=assets?.get(key);
+    if(!image){request(key,true);return null;}
+    const entry=resident.get(key);
+    if(entry){resident.delete(key);resident.set(key,entry);}
+    return image;
+  }
+  function warm(stage='map',enemies){
+    if(!catalogue)return setup?.then(ok=>ok&&warm(stage,enemies));
+    if(!warmed){
+      warmed=true;
+      for(const id of ['enemy-ready','enemy-guard','goku-guard'])request('/packs/motion/'+id+'.webp');
+      const party=openingParty.flatMap(id=>families.get(id)||[]).sort((a,b)=>priority(a)-priority(b));
+      for(const key of party)if(!priority(key))request(key);
+      for(const id of ['blue-impact','orange-impact','orange-explosion','blue-beam','orange-beam'])request(fxPath(id));
+      for(const key of party)if(priority(key))request(key);
+      // The first encounter poses (type 19) are on the first group sheet.
+      sheet(0);
     }
-    return null;
+    if(stage==='battle')prepareRoster(enemies||g.DreamLargeBattle?.inspect?.()?.enemies);
+    return api.ready;
+  }
+  function prepareRoster(enemies){
+    if(!enemies?.length){lastRoster='';return;}
+    const types=[...new Set(enemies.map(e=>e.type))],id=types.join(',');
+    if(id===lastRoster)return;
+    lastRoster=id;
+    for(const type of types){
+      for(let pose=1;pose<=3;pose++){
+        const name=type+'-'+pose,stamp=stamps.get(name);
+        if(stamp!==undefined)sheet(Math.floor(stamp/24));
+        const model=poses[name];
+        if(!model)continue;
+        const key='/packs/motion/'+model+'.webp';
+        request(key,true);
+        const family=[...families.keys()].find(k=>model.startsWith(k+'-'));
+        for(const related of families.get(family)||[])request(related);
+      }
+    }
   }
   // Menus and overworld graphics can contain exactly the same colours as
   // beams. Only scan the upper playfield after confirming empty combat space.
   const cold = new Set([0x155fd9,0x64b0ff,0xc0dfff]);
-  const warm = new Set([0xb53120,0xff8170,0xffccc5]);
+  const warmPalette = new Set([0xb53120,0xff8170,0xffccc5]);
   const energy = new Set([0xb53120,0xea9e22,0xf7d8a5,0xff8170,...cold,0x00404d,0x88d800,0xcfef96]);
   const color = (p,i) => (p[i]<<16) | (p[i+1]<<8) | p[i+2];
   function checkField(p) {
@@ -74,9 +138,9 @@
       const rgb=color(p,i);
       if (!rgb) night++;
       else if (cold.has(rgb)) blue++;
-      else if (warm.has(rgb)) red++;
+      else if (warmPalette.has(rgb)) red++;
     }
-    const streak = blue>=200 ? cold : red>=200 ? warm : null;
+    const streak = blue>=200 ? cold : red>=200 ? warmPalette : null;
     if (!streak && night<175) return;
     return {streak, effects:tint>2 && (!!streak || tint>=14)};
   }
@@ -97,7 +161,7 @@
   // Only recolour verified full-width speed strips. Keep their changing offsets
   // tied to the sampled cartridge frame, including pause and replay.
   function speedStrips(ctx,p,w,h,palette) {
-    const ember = palette===warm;
+    const ember = palette===warmPalette;
     for (const base of [0,128]) {
       let colored=0;
       for (let i=base*1024;i<(base+32)*1024;i+=4) {
@@ -230,10 +294,18 @@
   function draw(ctx,p,w,h) {
     if (!rules || p?.length!==245760 || !g.DreamPatternTools) return false;
     measurements.frames++;
+    const now=performance.now();
+    if(g.DreamLargeBattle?.inspect && now>=rosterNext){
+      rosterNext=now+350;
+      const roster=g.DreamLargeBattle.inspect();
+      if(roster?.enemies?.length)warm('battle',roster.enemies);
+      else lastRoster='';
+    }
     const field=checkField(p);
     if (!field) {measurements.last=[];return false;}
     if (!sameScene(p) || !result) result=analyse(p,field);
     const {hits,effects,streak}=result;
+    if(!warmed && (hits.length||ctx.dreamBackdrop))warm('map');
     const arena = !streak && !!ctx.dreamBackdrop && !!g.DreamSceneryTools && !!g.document;
     if (!hits.length && !effects.length && !streak && !arena) return false;
     let painted=false;
@@ -329,11 +401,25 @@
   [1,1,3,3,2,3,2,1,2,2,3,3,3,2,3,3,3,3,3,3,3,3,2,3,0,1,1,1,1,1,3,3].forEach((count,i)=>{
     for(let j=1;j<=count;j++)stamps.set((10+i)+'-'+j,stamps.size);
   });
-  api.rosterReady = typeof Image==='undefined'?Promise.resolve([]):Promise.all([0,1,2].map(i=>new Promise(resolve=>{
-    const a=new Image();a.decoding='async';
-    a.onload=()=>{if(a.width===1536&&a.height===1024)pages[i]=a;resolve(!!pages[i])};
-    a.onerror=()=>resolve(false);a.src='/packs/dbz2-hd-a'+(i+1)+'.webp';
-  })));
+  // Never decode all three 6 MiB group sheets during emulator boot.
+  // At most one is in flight, and the renderer keeps the original resolution.
+  const sheets=[],retrySheet=[];
+  let sheetTail=Promise.resolve();
+  function sheet(i){
+    if(i<0||i>2||!Number.isInteger(i)||typeof Image==='undefined')return Promise.resolve(false);
+    if(retrySheet[i]>Date.now())return Promise.resolve(false);
+    return sheets[i] ||= sheetTail=sheetTail.then(async()=>{
+      try{
+        const image=new Image();image.decoding='async';
+        image.src='/packs/dbz2-hd-a'+(i+1)+'.webp';await image.decode();
+        if(image.width!==1536||image.height!==1024)throw Error('Sheet size');
+        pages[i]=image;notify();return true;
+      }catch{
+        sheets[i]=null;retrySheet[i]=Date.now()+6000;measurements.failed++;return false;
+      }
+    });
+  }
+  Object.defineProperty(api,'rosterReady',{get:()=>Promise.all([0,1,2].map(sheet))});
   function groupSprite(ctx,source,args) {
     const file=source?.src?.split('/').pop();
     if (!file || args.length!==4) return false;
@@ -343,13 +429,14 @@
     const effect={'wave.png':'blue-impact','impact1.png':'orange-impact','impact2.png':'orange-explosion'}[file];
     if (!m && !native && !effect) return false;
     if(m||native){
-      const id=m?m[1]+'-'+m[2]:native[1]+'-1',ix=stamps.get(id),sheet=pages[Math.floor(ix/24)];
-      if(sheet&&bounds[ix]){
+      const id=m?m[1]+'-'+m[2]:native[1]+'-1',ix=stamps.get(id),page=pages[Math.floor(ix/24)];
+      if(page&&bounds[ix]){
         const [sx,sy,sw,sh]=bounds[ix],factor=Math.min(w/sw,h/sh),dw=sw*factor,dh=sh*factor;
         ctx.save();ctx.imageSmoothingEnabled=true;
-        ctx.drawImage(sheet,sx,sy,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+        ctx.drawImage(page,sx,sy,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
         ctx.restore();measurements.groupArt++;return true;
       }
+      if(ix!==undefined)sheet(Math.floor(ix/24));
     }
     const key=m ? poses[m[1]+'-'+m[2]] : native && native[1] !=='41' ? poses[native[1]+'-1'] : null;
     const image=effect ? art(fxPath(effect)) : key && art('/packs/motion/'+key+'.webp');
@@ -373,6 +460,7 @@
     groupInstalled=true;
     const original=visual.draw;
     visual.draw=function(ctx,w,h,scene) {
+      warm('battle',scene?.enemies);
       // Limit interception to the dedicated visual pass. No prototype patches,
       // state writes, timing changes or replacement of the native result HUD.
       let background=false;

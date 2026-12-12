@@ -4,7 +4,7 @@
   'use strict';
   const g=window, tools=g.DreamPatternTools, scenes=g.DreamSceneryTools;
   const assets=new Map(), jobs=new Map(), missing=new Set();
-  const status={ready:false,frames:0,scenes:0,titles:0,maps:0,cards:0,current:[],errors:0};
+  const status={live:false,ready:false,frames:0,scenes:0,titles:0,maps:0,cards:0,current:[],errors:0};
   let rules=[],scenery=null,index={},space=null,cover=null,changed=0;
   const arenas=new Map(), loadJson=async path=>{
     const res=await fetch(path);
@@ -22,8 +22,14 @@
     const job=new Promise((resolve)=>{
       const im=new Image();
       im.decoding='async';
-      im.onload=()=>{assets.set(key,im);changed++;resolve(im)};
-      im.onerror=()=>{missing.add(key);resolve(null)};
+      im.onload=()=>{
+        if(key===titleKey)cover=im;if(key===spaceKey)space=im;
+        assets.set(key,im);jobs.delete(key);missing.delete(key);changed++;resolve(im)
+      };
+      im.onerror=()=>{
+        if(!im.dataset.retried){im.dataset.retried='1';setTimeout(()=>{im.src=(index[key]?.url||key)+'?hdRetry=1'},600);return}
+        missing.add(key);resolve(null);setTimeout(()=>jobs.delete(key),5000)
+      };
       im.src=index[key]?.url||key;
     });
     jobs.set(key,job);return job;
@@ -34,46 +40,84 @@
   const api=g.DreamHD={status,get space(){return space},inspect:()=>({...status,assets:assets.size,missing:[...missing]})};
   const keyTitle='/packs/remaster-v96/title-restored.webp';
   const opening='/packs/dbz2-hd-opening.webp';
-  asset(opening);
-  asset('/packs/dbz2-hd-title.webp').then(im=>cover=im);
-  asset('/packs/dbz2-hd-space.webp').then(im=>space=im);
-  asset('/packs/dbz2-hd-env.webp').then(im=>{
-    if(!im)return;
-    const mid=Math.floor(im.height*.498);
-    for(const [name,y,h] of [['desert',0,mid-2],['namek',mid+3,im.height-mid-3]]){
-      const c=canvas(im.width,h);c.getContext('2d').drawImage(im,0,y,im.width,h,0,0,im.width,h);arenas.set(name,c);
-    }
-    changed++;
-  });
-  asset('/packs/remaster-v96/temple-arena.webp').then(im=>{if(im)arenas.set('temple',im)});
+  const dragonKey='/packs/start-menu-dragon.webp';
+  // A small independent boot set keeps the menu and title usable when the
+  // much larger optional character catalogue is still in transit.
+  index[keyTitle]={url:'/packs/playback/7e1929aeb30f27ffa2bb.webp'};
+  index[dragonKey]={url:'/packs/playback/110a69f3530f0b0e0155.webp'};
+  const titleKey='/packs/dbz2-hd-title.webp',spaceKey='/packs/dbz2-hd-space.webp';
+  const initial=[titleKey,keyTitle,dragonKey,spaceKey,opening];
+  api.launchAssets=Promise.all(initial.map(key=>asset(key)));
+  let warmed=false;
+  function warmWorld(){
+    if(warmed)return;
+    warmed=true;
+    asset('/packs/dbz2-hd-env.webp').then(im=>{
+      if(!im)return;
+      const mid=Math.floor(im.height*.498);
+      for(const [name,y,h] of [['desert',0,mid-2],['namek',mid+3,im.height-mid-3]]){
+        const c=canvas(im.width,h);c.getContext('2d').drawImage(im,0,y,im.width,h,0,0,im.width,h);arenas.set(name,c);
+      }
+      changed++;
+    });
+    asset('/packs/remaster-v96/temple-arena.webp').then(im=>{if(im)arenas.set('temple',im)});
+    api.ready.then(()=>{
+      const queue=[...new Set(rules.filter(r=>/story|gohan|krillin|yamcha|blue-enemy/.test(r.id)&&r.image!=='/packs/opening-story.png').map(r=>r.image))];
+      const pump=async()=>{while(queue.length)await asset(queue.shift())};
+      pump();pump();
+    });
+  }
   function arena(key) {
     return arenas.get((key||'').includes('temple')?'temple':(key||'').includes('namek')?'namek':'desert');
   }
+  if(g.DreamHDMotion)g.DreamHDMotion.invalidate=()=>changed++;
   if(g.DreamHDMotion)g.DreamHDMotion.groupBackground=(ctx,backdrop)=>{
     const im=arena(backdrop?.arena);if(!im)return false;
     const shift=4*Math.sin((backdrop?.travel||0)*Math.PI/128);
     ctx.drawImage(im,-5+shift,29,266,112);return true;
   };
-  api.ready=Promise.allSettled([
-    g.DreamHDMap?.prepare(),
-    loadJson('/packs/scenery.json').then(p=>{scenery=scenes.validate(p);changed++}),
-    Promise.all([loadJson('/packs/dbz2.json'),loadJson('/packs/playback-assets.json')]).then(async([pack,cat])=>{
+  async function retryJson(path){
+    for(let i=0;i<3;i++)try{return await loadJson(path)}
+    catch(e){if(i===2)throw e;await new Promise(r=>setTimeout(r,350*3**i))}
+  }
+  let loadingPack=false;
+  async function loadPack(){
+    if(loadingPack||status.ready)return;
+    loadingPack=true;
+    try{
+      const [pack,cat]=await Promise.all([retryJson('/packs/dbz2.json'),retryJson('/packs/playback-assets.json')]);
       index=cat.assets;
       rules=tools.validateSearch(pack).rules.filter(r=>!r.motion&&!r.cutin&&!r.heroCutin);
-      changed++;
-      const queue=[...new Set([keyTitle,'/packs/start-menu-dragon.webp','/packs/opening-story.png',...rules.filter(r=>r.openingRepair||r.storyPanel).map(r=>r.image),...rules.map(r=>r.image)])];
-      g.DreamHDMotion?.prepare(pack,cat,assets);
-      await Promise.all(Array.from({length:4},async()=>{while(queue.length)await asset(queue.shift())}));
-      status.ready=true;
-    })
-  ]).then(results=>{for(const r of results)if(r.status==='rejected'){status.errors++;console.warn('HD preload',r.reason)}});
+      await g.DreamHDMotion?.prepare(pack,cat,assets);
+      status.ready=true;changed++;
+    }finally{loadingPack=false}
+  }
+  const loadScenery=async()=>{
+    if(scenery)return;
+    scenery=scenes.validate(await retryJson('/packs/scenery.json'));changed++;
+  };
+  api.ready=Promise.allSettled([api.launchAssets,g.DreamHDMap?.prepare(),loadScenery(),loadPack()])
+    .then(results=>{for(const r of results)if(r.status==='rejected'){status.errors++;console.warn('HD preload',r.reason)}});
+  const retryMissing=()=>{
+    loadPack().catch(()=>{});loadScenery().catch(()=>{});
+    for(const key of initial)if(!assets.has(key))asset(key);
+  };
+  addEventListener('online',retryMissing);
+  setTimeout(retryMissing,9000);
   const frame=canvas(512,480),fc=frame.getContext('2d'),dst=fc.createImageData(512,480),out=new Uint32Array(dst.data.buffer);
   // Scale2x preserves one-pixel symbols and diagonal edges between exact art matches.
   function base(ctx,p,w,h,sky) {
     const s=new Uint32Array(p.buffer,p.byteOffset,61440);
     let panel=false;
     for(let i=0;i<61440;i+=257)if(s[i]===0xfffe2775){panel=true;break}
-    if(sky&&!panel)return;
+    if(sky&&!panel){
+      const raw=g.dreamArtwork;
+      if(raw?.ctx&&raw.scratch){
+        raw.ctx.putImageData(new ImageData(p,256,240),0,0);
+        ctx.imageSmoothingEnabled=false;ctx.drawImage(raw.scratch,0,0,w,h);ctx.imageSmoothingEnabled=true;
+        return;
+      }
+    }
     for(let y=0;y<240;y++){
       const row=y<<8,up=y===0?row:row-256,down=y===239?row:row+256;
       for(let x=0;x<256;x++){
@@ -305,7 +349,8 @@
   function title(ctx,w,h,logo,splash) {
     ctx.save();ctx.scale(w/256,h/240);
     ctx.fillStyle='#080d19';ctx.fillRect(0,0,256,240);
-    ctx.drawImage(cover,0,0,256,240);
+    if(cover)ctx.drawImage(cover,0,0,256,240);
+    else if(space)ctx.drawImage(space,0,0,256,240);
     const shade=ctx.createLinearGradient(0,0,0,240);
     for(const [t,c] of [[0,'#01050cfa'],[.19,'#060919b0'],[.32,'#05081500'],[.79,'#05081500'],[1,'#030514fa']])shade.addColorStop(t,c);
     ctx.fillStyle=shade;ctx.fillRect(0,0,256,240);
@@ -313,6 +358,7 @@
     if(logo)ctx.drawImage(logo,80,54,664,261,51,4,154,49);
     ctx.restore();
     ctx.textAlign='center';ctx.textBaseline='middle';
+    if(!logo){ctx.font='900 italic 19px Arial';ctx.fillStyle='#fff5d1';ctx.fillText('DRAGON BALL Z II',128,30)}
     const label=splash?'CONTINUOUS WAVE   /   HD':'PRESS START';
     ctx.font='800 8px Arial,sans-serif';const tw=ctx.measureText(label).width+22;
     ctx.fillStyle='#101321ea';ctx.strokeStyle='#ffc66e';ctx.lineWidth=.65;
@@ -331,7 +377,7 @@
     if(logo)ctx.drawImage(logo,80,52,664,264,55,7,146,51);
     ctx.font='bold 7px Arial';ctx.fillStyle='#ffd780';ctx.textAlign='center';
     ctx.fillText("FRIEZA'S FURY!     /     CONTINUOUS WAVE HD",128,68);
-    ctx.drawImage(dragon,24,80,208,160);ctx.restore();
+    if(dragon)ctx.drawImage(dragon,24,80,208,160);ctx.restore();
   }
   const last=new Uint32Array(61440), layer=canvas(1,1), c=layer.getContext('2d',{alpha:false});
   let version=-1,lastScene='',lastAt=0,first=true;
@@ -346,7 +392,19 @@
     c.save();
     try{
       c.imageSmoothingEnabled=true;c.dreamBackdrop=null;
-      const found=tools.findMatches(p,rules);
+      if(!status.live){
+        const bootHash=tools.pixelHash(p,[0,0,256,240]);
+        if(bootHash===2623200709||bootHash===2178751941||bootHash===1037966789){
+          title(c,w,h,assets.get(keyTitle),true);lastScene='title';ctx.drawImage(layer,0,0);return lastScene;
+        }
+        status.live=true;
+      }
+      const black=p[0]===0&&p[1]===0&&p[2]===0;
+      const found=rules.length?tools.findMatches(p,rules):[];
+      if(!rules.length&&black){
+        if(tools.pixelHash(p,[0,72,256,88])===221878671)found.push({id:'title-panel',titleScene:true});
+        else if(tools.pixelHash(p,[24,80,208,64])===1063593215)found.push({id:'start-menu-dragon',menuScene:true});
+      }
       // The dialogue advance arrow also animates a few pixels in the last
       // four rows of this panel. Match the entire stable area independently.
       if(p[0]===117&&p[1]===39&&p[2]===254&&tools.pixelHash(p,[80,32,96,60])===666153664&&
@@ -355,21 +413,21 @@
       }
       status.current=found.map(r=>r.id);
       const isTitle=found.some(r=>r.titleScene),isMenu=found.some(r=>r.menuScene);
-      const key=!isMenu&&!isTitle&&status.frames<1500&&p[0]===0&&p[1]===0&&p[2]===0?tools.pixelHash(p,[0,0,256,240]):0;
+      const key=!isMenu&&!isTitle&&black?tools.pixelHash(p,[0,0,256,240]):0;
       const phase=orbitIndex.get(key);
       const intro=key===3410564963||key===1319199292||key===3255958269||revealFrames.has(key);
       const logo=assets.get(keyTitle),dragon=assets.get('/packs/start-menu-dragon.webp');
       lastScene='';
       if(phase!==undefined){
         orbit(c,w,h,phase);lastScene='title';
-      }else if((isTitle||intro)&&cover){
+      }else if(isTitle||intro){
         title(c,w,h,logo,intro);
         lastScene='title';
       } else {
         const bg=scenery&&scenes.match(p,scenery);
-        c.drawImage(ctx.canvas,0,0);
+        if(bg||isMenu||found.length)warmWorld();
         base(c,p,w,h,bg);
-        if(isMenu&&dragon){menu(c,w,h,logo,dragon);lastScene='menu'}
+        if(isMenu){menu(c,w,h,logo,dragon);lastScene='menu'}
         else {
           if(bg){
             const im=arena(bg.image);
@@ -380,7 +438,8 @@
             }
           }
           const map=!bg&&attempt('map',()=>g.DreamHDMap?.draw(c,p,w,h));
-          if(map)status.maps++;
+          if(map){status.maps++;warmWorld();g.DreamHDMotion?.warm('map')}
+          if(bg)g.DreamHDMotion?.warm('battle');
           if(!map)attempt('motion',()=>g.DreamHDMotion?.draw(c,p,w,h));
           for(const rule of found){
             if(rule.image==='/packs/opening-story.png'&&assets.has(opening)){
@@ -403,9 +462,36 @@
     }finally{c.restore()}
     return lastScene;
   }
+  // This document contains only the HD player. Keep the edition's translated
+  // text and battle overlays, but never put a raw upload on the visible layer.
+  const inherited=g.CT2English.EnglishPlayer.prototype;
+  const normalPresent=inherited.present;
+  inherited.present=function(p){
+    if(!(this instanceof g.DBZSourceEnglish.EnglishPlayer))return normalPresent.call(this,p);
+    this.lastPixels=p;
+    const native=this.canvas;
+    if(!native?.width||!native.height)return;
+    const rect=native.getBoundingClientRect(),ratio=g.EJS_emulator?.gameManager?.getVideoDimensions('aspect')||4/3;
+    const cw=native.width,ch=native.height,vw=Math.min(cw,ch*ratio),vh=vw/ratio;
+    const left=rect.left+rect.width*(cw-vw)/(2*cw),top=rect.top+(cw<ch?0:rect.height*(ch-vh)/(2*ch));
+    const rw=rect.width*vw/cw,rh=rect.height*vh/ch;
+    // Two 1024 x 960 compositing surfaces are enough for the phone display.
+    const scale=Math.min(4,Math.max(3,Math.ceil(rw*(g.devicePixelRatio||1)/256)));
+    const width=scale*256,height=scale*240;
+    if(this.overlay.width!==width||this.overlay.height!==height){this.overlay.width=width;this.overlay.height=height}
+    const geometry=[left,top,rw,rh].join('/');
+    if(this._hdRect!==geometry||this.overlay.style.display!=='block'){
+      Object.assign(this.overlay.style,{left:left+'px',top:top+'px',width:rw+'px',height:rh+'px',display:'block'});
+      this._hdRect=geometry;
+    }
+    this.metrics.textRuns=this.text.draw(this.out,p,width,height).length;
+    this.metrics.frames++;this.metrics.resolution=[width,height];
+    if(!this._hdShown){document.body.classList.add('hd-has-frame');this._hdShown=true}
+  };
   const proto=g.DBZSourceEnglish.EnglishText.prototype,write=proto.draw;
   proto.draw=function(ctx,pixels,w,h) {
     const mode=attempt('artwork',()=>paint(ctx,pixels,w,h));
+    if(mode===undefined){first=true;base(ctx,pixels,w,h,false)}
     // The English subtitle is already typeset in the HD menu heading.
     const reader=mode==='menu'?{scan:p=>{
       const {cells,blocks}=this.scan(p);
@@ -433,7 +519,8 @@
             const match=rules.find(r=>r.pixelHash===hash&&r.region[2]===32&&r.region[3]===32);
             thumbs.set(im,match?.image);
           });
-          const hd=assets.get(thumbs.get(im));
+          const key=thumbs.get(im),hd=assets.get(key);
+          if(key&&!hd)asset(key);
           if(hd){ctx.imageSmoothingEnabled=true;return raw.call(ctx,hd,...args)}
         }
         return raw.call(ctx,im,...args);
