@@ -47,11 +47,24 @@
   index[dragonKey]={url:'/packs/playback/110a69f3530f0b0e0155.webp'};
   const titleKey='/packs/dbz2-hd-title.webp',spaceKey='/packs/dbz2-hd-space.webp';
   const initial=[titleKey,keyTitle,dragonKey,spaceKey,opening];
+  const forms='/packs/wide64-v21-nameplates-v2.png';
   api.launchAssets=Promise.all(initial.map(key=>asset(key)));
-  let warmed=false;
+  let warmed=false,queuedArt=false;
+  function portraits(){
+    if(queuedArt||!rules.length)return;
+    queuedArt=true;
+    const queue=[...new Set([...rules].sort((a,b)=>weight(a)-weight(b)).map(r=>r.image))]
+      .filter(k=>k!=='/packs/opening-story.png'&&!assets.has(k));
+    function weight(r){
+      return r.openingRepair?0:/gohan|krillin|tien|yamcha|chiaotzu|enemy-hud|king-kai|frieza-hud/.test(r.image)?1:2;
+    }
+    const pump=async()=>{while(queue.length)await asset(queue.shift())};
+    return Promise.all([pump(),pump()]);
+  }
   function warmWorld(){
     if(warmed)return;
     warmed=true;
+    asset(forms);
     asset('/packs/dbz2-hd-env.webp').then(im=>{
       if(!im)return;
       const mid=Math.floor(im.height*.498);
@@ -61,16 +74,20 @@
       changed++;
     });
     asset('/packs/remaster-v96/temple-arena.webp').then(im=>{if(im)arenas.set('temple',im)});
-    api.ready.then(()=>{
-      const queue=[...new Set(rules.filter(r=>/story|gohan|krillin|yamcha|blue-enemy/.test(r.id)&&r.image!=='/packs/opening-story.png').map(r=>r.image))];
-      const pump=async()=>{while(queue.length)await asset(queue.shift())};
-      pump();pump();
-    });
+    api.portraitsReady=api.ready.then(portraits);
   }
   function arena(key) {
     return arenas.get((key||'').includes('temple')?'temple':(key||'').includes('namek')?'namek':'desert');
   }
   if(g.DreamHDMotion)g.DreamHDMotion.invalidate=()=>changed++;
+  let battleArena='desert';
+  if(g.DreamHDMotion)g.DreamHDMotion.battleBackground=(ctx,w,h,p)=>{
+    warmWorld();
+    const im=arena(battleArena);
+    if(!im)return false;
+    ctx.drawImage(im,0,0,w,h*160/240);
+    return true;
+  };
   if(g.DreamHDMotion)g.DreamHDMotion.groupBackground=(ctx,backdrop)=>{
     const im=arena(backdrop?.arena);if(!im)return false;
     const shift=4*Math.sin((backdrop?.travel||0)*Math.PI/128);
@@ -87,6 +104,7 @@
     try{
       const [pack,cat]=await Promise.all([retryJson('/packs/dbz2.json'),retryJson('/packs/playback-assets.json')]);
       index=cat.assets;
+      g.DreamHDLineup?.prepare(pack);
       rules=tools.validateSearch(pack).rules.filter(r=>!r.motion&&!r.cutin&&!r.heroCutin);
       await g.DreamHDMotion?.prepare(pack,cat,assets);
       status.ready=true;changed++;
@@ -98,8 +116,12 @@
   };
   api.ready=Promise.allSettled([api.launchAssets,g.DreamHDMap?.prepare(),loadScenery(),loadPack()])
     .then(results=>{for(const r of results)if(r.status==='rejected'){status.errors++;console.warn('HD preload',r.reason)}});
+  // Bring the portraits and first encounter forward while the player is still
+  // on the title. The launcher and audio unlock don't depend on the full pack.
+  api.ready.then(()=>{warmWorld();g.DreamHDMotion?.warm('map')});
   const retryMissing=()=>{
-    loadPack().catch(()=>{});loadScenery().catch(()=>{});
+    loadPack().then(()=>{if(status.ready){portraits();g.DreamHDMotion?.warm('map')}}).catch(()=>{});
+    loadScenery().catch(()=>{});g.DreamHDMap?.prepare();
     for(const key of initial)if(!assets.has(key))asset(key);
   };
   addEventListener('online',retryMissing);
@@ -110,14 +132,6 @@
     const s=new Uint32Array(p.buffer,p.byteOffset,61440);
     let panel=false;
     for(let i=0;i<61440;i+=257)if(s[i]===0xfffe2775){panel=true;break}
-    if(sky&&!panel){
-      const raw=g.dreamArtwork;
-      if(raw?.ctx&&raw.scratch){
-        raw.ctx.putImageData(new ImageData(p,256,240),0,0);
-        ctx.imageSmoothingEnabled=false;ctx.drawImage(raw.scratch,0,0,w,h);ctx.imageSmoothingEnabled=true;
-        return;
-      }
-    }
     for(let y=0;y<240;y++){
       const row=y<<8,up=y===0?row:row-256,down=y===239?row:row+256;
       for(let x=0;x<256;x++){
@@ -134,7 +148,7 @@
       if(space)ctx.drawImage(space,0,0,w,h);
       else{ctx.fillStyle='#0e1932';ctx.fillRect(0,0,w,h)}
     }
-    fc.putImageData(dst,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(frame,0,0,w,h);ctx.imageSmoothingEnabled=true;
+    fc.putImageData(dst,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(frame,0,0,w,h);
   }
   // Coordinates and star counts tracked from the source frames. Use only
   // complete frame matches so an unrelated dark scene can never be covered.
@@ -367,17 +381,148 @@
     ctx.fillStyle='#f2eadc';ctx.font='600 5.7px Arial,sans-serif';ctx.fillText('© 1991',128,230);
     ctx.restore();status.titles++;
   }
-  function menu(ctx,w,h,logo,dragon) {
+  // The original artwork is swapped over multiple frames. Identify a stable
+  // interior tile instead of comparing the moving stars, cursor and text.
+  const plates=['dbz2-hd-opening','piccolo-sacrifice','blue-planet','goku-exhausted',
+                'vegeta-pod','orange-planet','bulma-cockpit'].map(n=>'/packs/'+n+'.webp');
+  const prologue=new Map([[2357440415,0],[2377834495,0],[1266368020,1],[1501852863,1],
+    [1424552225,2],[2324750524,2],[3635496961,3],[4009312043,3],[1437874629,3],
+    [2049283676,4],[1647577889,4],[4018220715,5],[1481003274,5],[4188351489,6],
+    [2211164037,6],[902463100,7],[2126256875,8],[1484935509,9]]);
+  const storyPaper=new Set([0xffa5d8f7,0xff229eea,0xff004e99,0xff001d56]);
+  function storyId(p,s){
+    if(!storyPaper.has(s[180*256+230]) || s[0]!==s[255] ||
+        s[102*256+32]!==s[180*256+230] || s[102*256+224]!==s[180*256+230])return;
+    const stamp=tools.pixelHash(p,[120,54,16,24]);
+    if(stamp===1437874629){
+      const detail=tools.pixelHash(p,[80,32,96,60]);
+      return detail===395640479?3:detail===814271264?5:undefined;
+    }
+    return prologue.get(stamp);
+  }
+  // Locate the ship from its accent colour, including when it crosses the
+  // planet limb or exits the frame. Position, speed and size follow the game.
+  function flyby(q,s,orange){
+    let l=176,t=96,r=0,b=0,n=0;
+    for(let y=32;y<65;y++)for(let x=139;x<176;x++)if(s[y*256+x]===0xfffe2775){
+      if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y;n++;
+    }
+    if(n<2||r-l>32)return;
+    const radius=Math.max(3.5,(b-t+1)*.62,(r-l+1)*.55);
+    const cx=(r===175?l+radius:(l+r)/2)-80,cy=(t===32?b-radius:(t+b)/2)-32;
+    q.save();q.translate(128+(cx-48)*2.65,52+(cy-32)*1.38);
+    q.scale(radius*1.36,radius*1.36);
+    q.rotate(-.44);
+    const oval=(x,y,rx,ry,fill,edge,line=.055)=>{
+      q.beginPath();q.ellipse(x,y,rx,ry,0,0,Math.PI*2);q.fillStyle=fill;q.fill();
+      if(edge){q.strokeStyle=edge;q.lineWidth=line;q.stroke()}
+    };
+    const blue=q.createRadialGradient(0,0,0,0,0,2);
+    blue.addColorStop(0,'#e4fcffce');blue.addColorStop(.52,'#5b8dff7a');blue.addColorStop(1,'#214ade00');
+    oval(0,0,2,2,blue);
+    const trail=q.createLinearGradient(-4,0,-.6,0);
+    trail.addColorStop(0,'#1a84ff00');trail.addColorStop(.8,'#4cbeff99');trail.addColorStop(1,'white');
+    oval(-2.2,0,1.85,.26,trail);
+    const metal=q.createRadialGradient(-.23,-.64,0,0,0,1);
+    metal.addColorStop(0,'#ffffff');metal.addColorStop(.58,'#d6ebff');metal.addColorStop(.84,'#7787b2');metal.addColorStop(1,'#354375');
+    oval(0,0,1,.94,metal,'#ebf4ff');
+    oval(.25,.02,.71,.72,'#1d2144','#676d8e');
+    const glass=q.createLinearGradient(.2,-.59,.2,.56);
+    glass.addColorStop(0,orange?'#ffa786':'#dec6ff');glass.addColorStop(.28,orange?'#e55030':'#7641d6');glass.addColorStop(1,'#230e53');
+    oval(.27,-.02,.58,.57,glass,'white',.035);
+    oval(.12,-.35,.21,.067,'#ffffffc9');
+    q.restore();
+  }
+  function story(q,w,h,s,id){
+    const k=id>6?2:id,im=assets.get(plates[k]);
+    if(!im){if(status.ready)asset(plates[k]);return false}
+    q.save();q.scale(w/256,h/240);
+    q.fillStyle='#080e1e';q.fillRect(0,0,256,240);
+    if(space)q.drawImage(space,0,0,256,240);
+    q.save();q.beginPath();q.rect(0,0,256,98);q.clip();
+    if(k===2||k===5){
+      q.globalCompositeOperation='screen';q.drawImage(im,16,-23,224,149.33);
+      q.globalCompositeOperation='source-over';
+      if(id<=6)flyby(q,s,k===5);
+    }else{
+      const crop=im.width*98/256;
+      const center=[.49,.42,.5,.49,.43,.5,.418][k];
+      q.drawImage(im,0,Math.max(0,im.height*center-crop/2),im.width,crop,0,0,256,98);
+    }
+    q.restore();
+    const fade=q.createLinearGradient(0,76,0,98);fade.addColorStop(0,'#07112900');fade.addColorStop(1,'#071129eb');
+    q.fillStyle=fade;q.fillRect(0,76,256,22);q.fillStyle='#e5ba76';q.fillRect(0,97.25,256,.75);
+    q.restore();return true;
+  }
+  const wipe=[1622720471,1910970279,69117271,2415203477,3961079420,4122511207,1971208198,
+    3003772533,3515138618,3632637877,2836389409,3501373859,1372635583,1857758005,1518688613,1412455877];
+  const menuLight=new Map([[1063593215,1],[1436086190,.78],[966801541,.5],[4029419125,.22]]);
+  let option=0;
+  function menu(ctx,w,h,logo,dragon,s,light=1) {
     ctx.save();ctx.scale(w/256,h/240);
-    // Preserve the actual switching options and both blinking cursors.
-    ctx.beginPath();ctx.rect(0,0,256,240);ctx.rect(48,152,160,48);ctx.clip('evenodd');
     ctx.fillStyle='black';ctx.fillRect(0,0,256,240);
     if(space)ctx.drawImage(space,0,0,256,240);
     ctx.globalCompositeOperation='screen';
     if(logo)ctx.drawImage(logo,80,52,664,264,55,7,146,51);
     ctx.font='bold 7px Arial';ctx.fillStyle='#ffd780';ctx.textAlign='center';
     ctx.fillText("FRIEZA'S FURY!     /     CONTINUOUS WAVE HD",128,68);
-    if(dragon)ctx.drawImage(dragon,24,80,208,160);ctx.restore();
+    if(dragon)ctx.drawImage(dragon,24,80,208,160);
+    ctx.globalCompositeOperation='source-over';
+    if(light===1)for(let i=0;i<2;i++){
+      const start=(160+i*16)*256+64;
+      for(let y=0;y<16;y++)if(s[start+256*y]===0xff7081ff){option=i;break}
+    }
+    ctx.fillStyle='#0b172d';ctx.fillRect(48,152,160,48);
+    ctx.strokeStyle='#ebbc72';ctx.lineWidth=.8;ctx.strokeRect(48.4,152.4,159.2,47.2);
+    ctx.textBaseline='middle';
+    for(const [i,label] of ['START GAME','TOURNAMENT'].entries()){
+      const y=166+i*20,on=i===option;
+      if(on){
+        const g=ctx.createLinearGradient(0,y-9,0,y+9);g.addColorStop(0,'#ffeac1');g.addColorStop(1,'#dc9945');
+        ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(54,y-9,148,18,3);ctx.fill();
+        for(const x of [67,189])ctx.drawImage(radiantOrb(i+1),x-13,y-13,26,26);
+      }
+      ctx.font='800 9.4px Arial,sans-serif';ctx.fillStyle=on?'#1e1f34':'#dceaff';ctx.fillText(label,128,y+.4);
+    }
+    if(light<1){ctx.fillStyle='rgba(3,6,17,'+(1-light)+')';ctx.fillRect(0,0,256,240)}
+    ctx.restore();
+  }
+  // Native palette swaps and the half-line scroll change portrait hashes
+  // independently of their HP boxes. Keep the warning and school badge free.
+  const faceVariants=new Map([
+    [3418735481,forms],[723813241,forms],[3641543799,forms],[2877189239,forms],
+    [1135136522,'/packs/gohan-story.webp'],[1785502524,'/packs/yamcha-hud.webp'],
+    [2183158439,'/packs/chiaotzu-hud.webp'],[514449855,'/packs/krillin-hud.webp'],
+    [3819856472,'/packs/frieza-final-hud.webp'],[2476904837,'/packs/frieza-hud.webp'],
+    [4028060211,'/packs/enemy-hud.webp'],[2926395708,'/packs/blue-enemy-hud-corrected.webp']
+  ]);
+  function duelFaces(c,p,s,w,h){
+    if(s[176*256+48]!==0xffa5d8f7||s[176*256+160]!==0xffa5d8f7||s[174*256+48]!==0xfffe2775)return;
+    c.save();c.scale(w/256,h/240);
+    try{
+      if(tools.pixelHash(p,[112,168,32,8])===1056864489){
+        c.fillStyle='#0b172d';c.fillRect(112,168,32,8);
+        c.beginPath();c.roundRect(111.5,167.4,33,8.1,2.6);
+        c.fillStyle='#fac877';c.fill();c.fillStyle='#172237';
+        c.font='800 6.45px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.fillText('AUTO',128,171.8);
+      }
+      for(const x of [16,208]){
+        const key=faceVariants.get(tools.pixelHash(p,[x,176,32,32]));
+        const im=key&&assets.get(key);
+        if(im){
+          c.fillStyle='#09162b';c.fillRect(x,176,32,32);
+          if(key===forms)c.drawImage(im,750,719,400,467,x+2,176,28,32);
+          else c.drawImage(im,x,176,32,32);
+          c.strokeStyle='#dfb775';c.lineWidth=.55;c.strokeRect(x+.3,176.3,31.4,31.4);
+        }else if(key)asset(key);
+        if(tools.pixelHash(p,[x,168,32,8])===1900553945){
+          c.fillStyle='#9c281d';c.fillRect(x,168,32,8);
+          c.textAlign='center';c.textBaseline='middle';c.font='800 6.3px Arial';
+          c.fillStyle='#fff0cc';c.fillText('DANGER',x+16,172.4,30);
+        }
+      }
+    }finally{c.restore()}
   }
   const last=new Uint32Array(61440), layer=canvas(1,1), c=layer.getContext('2d',{alpha:false});
   let version=-1,lastScene='',lastAt=0,first=true;
@@ -400,6 +545,7 @@
         status.live=true;
       }
       const black=p[0]===0&&p[1]===0&&p[2]===0;
+      const page=storyId(p,src);
       const found=rules.length?tools.findMatches(p,rules):[];
       if(!rules.length&&black){
         if(tools.pixelHash(p,[0,72,256,88])===221878671)found.push({id:'title-panel',titleScene:true});
@@ -417,8 +563,20 @@
       const phase=orbitIndex.get(key);
       const intro=key===3410564963||key===1319199292||key===3255958269||revealFrames.has(key);
       const logo=assets.get(keyTitle),dragon=assets.get('/packs/start-menu-dragon.webp');
+      const curtain=black&&!isTitle&&!isMenu&&phase===undefined&&!intro&&tools.pixelHash(p,[40,16,125,34])===2755602241;
+      const light=black&&!isTitle&&!isMenu?menuLight.get(tools.pixelHash(p,[24,80,208,64])):undefined;
       lastScene='';
-      if(phase!==undefined){
+      if(page!==undefined && story(c,w,h,src,page)){
+        status.current=['prologue-'+page];
+        lastScene=page>=7?'fade'+page:'story';
+      }else if(isMenu||light!==undefined){
+        menu(c,w,h,logo,dragon,src,light);lastScene='menu';
+      }else if(curtain){
+        const step=wipe.indexOf(tools.pixelHash(p,[0,72,256,88]));
+        title(c,w,h,logo,false);
+        c.fillStyle='rgba(3,6,17,'+(step+1)/18+')';c.fillRect(0,0,w,h);
+        lastScene='title';
+      }else if(phase!==undefined){
         orbit(c,w,h,phase);lastScene='title';
       }else if(isTitle||intro){
         title(c,w,h,logo,intro);
@@ -427,9 +585,9 @@
         const bg=scenery&&scenes.match(p,scenery);
         if(bg||isMenu||found.length)warmWorld();
         base(c,p,w,h,bg);
-        if(isMenu){menu(c,w,h,logo,dragon);lastScene='menu'}
-        else {
+        {
           if(bg){
+            battleArena=bg.image;
             const im=arena(bg.image);
             if(im&&!bg.reveal){
               const m={...bg,layers:null};
@@ -450,12 +608,14 @@
               c.fillStyle='#f8bc6a';c.fillRect(0,97,256,1);
               c.restore(); continue;
             }
-            if(rule.id==='kai-planet')g.DreamMapTools.drawKai(c,p,w,h);
+            if(rule.id==='kai-planet'){if(map)continue;g.DreamMapTools.drawKai(c,p,w,h)}
             const im=assets.get(rule.image);
             if(!im){asset(rule.image);continue}
             if(rule.titleScene||rule.menuScene)continue;
             g.DreamDrawTools.sprite(c,im,rule,w,h,p);
           }
+          if(!map)duelFaces(c,p,src,w,h);
+          if(!map&&!bg)attempt('lineup',()=>g.DreamHDLineup?.draw(c,p,w,h,found));
         }
       }
       ctx.drawImage(layer,0,0);
@@ -465,6 +625,95 @@
   // This document contains only the HD player. Keep the edition's translated
   // text and battle overlays, but never put a raw upload on the visible layer.
   const inherited=g.CT2English.EnglishPlayer.prototype;
+  // A split scroll in the source can start the entire battle panel a row early.
+  // Correct the display copy before the translators and card scanners see it.
+  // Never modify emulator RAM or the source frame itself.
+  const splitBuffers=[new Uint8ClampedArray(245760),new Uint8ClampedArray(245760)];
+  let splitIndex=0;
+  function alignedFrame(p){
+    const s=new Uint32Array(p.buffer,p.byteOffset,61440), paper=0xffa5d8f7, edge=0xff7081ff;
+    let dy=0;
+    const fullOffset=s[11*256+22]===edge&&s[12*256+22]===edge?1:
+      s[12*256+22]===edge&&s[13*256+22]===edge?2:0;
+    if(fullOffset&&s[(162+fullOffset)*256+22]===edge&&s[(165+fullOffset)*256+32]===paper){
+      const out=splitBuffers[splitIndex^=1];
+      out.set(p.subarray(fullOffset*1024));
+      out.copyWithin((240-fullOffset)*1024,(240-2*fullOffset)*1024,(240-fullOffset)*1024);
+      return out;
+    }
+    if(s[161*256+22]===edge&&s[164*256+32]===paper)dy=-1;
+    else if(s[162*256+22]!==edge&&s[163*256+22]===edge&&s[166*256+32]===paper)dy=1;
+    else if(s[174*256+48]===0xfffe2775&&s[175*256+48]===paper&&s[175*256+160]===paper){
+      dy=-1;
+      for(let x=48;x<96;x++){
+        if(s[175*256+x]!==paper||s[175*256+x+112]!==paper||s[223*256+x]===paper||s[223*256+x+112]===paper){dy=0;break}
+      }
+    }else if(s[176*256+48]!==paper&&s[177*256+48]===paper&&s[177*256+160]===paper){
+      dy=1;
+      for(let x=48;x<96;x++){
+        if(s[177*256+x]!==paper||s[177*256+x+112]!==paper||s[224*256+x]!==paper||s[224*256+x+112]!==paper){dy=0;break}
+      }
+    }
+    if(!dy)return p;
+    const out=splitBuffers[splitIndex^=1];
+    out.set(p.subarray(0,160*1024));
+    out.set(p.subarray((160+dy)*1024,(240+dy)*1024),160*1024);
+    if(dy>0)out.copyWithin(239*1024,238*1024,239*1024);
+    return out;
+  }
+  // Palette fades affect both the HUD and the sprite signatures. Restore the
+  // source palette on the presentation copy and apply the dimmer only once.
+  const fadePalette=new Map([[0xff2031b5,0xff7081ff],[0xff229eea,0xffa5d8f7],
+    [0xffa4003b,0xfffe2775],[0xff003533,0xff006d6b],[0xffadadad,0xffffffff],
+    [0xff666666,0xffadadad],[0xff40006e,0xff7b1eb7],[0xff001d56,0xff004e99],
+    [0xff7081ff,0xffc5ccff],[0xff00480c,0xff008738]]);
+  function normalized(p){
+    const v=new Uint32Array(p.buffer,p.byteOffset,61440);
+    if(v[160*256]!==0xffa4003b||v[162*256+22]!==0xff2031b5||v[166*256+32]!==0xff229eea)return p;
+    const q=splitBuffers[splitIndex^=1],d=new Uint32Array(q.buffer);
+    for(let i=0;i<61440;i++)d[i]=fadePalette.get(v[i])??v[i];
+    return q;
+  }
+  const eng=g.DBZSourceEnglish.EnglishPlayer.prototype, present=eng.present;
+  // The last two palette steps before battle collapse different enemy
+  // portraits to the same black. Reuse the immediately preceding full-colour
+  // control prompt only while both panels still have the same text mask.
+  const controlFrames=new WeakMap();
+  function controlFade(player,p){
+    const v=new Uint32Array(p.buffer,p.byteOffset,61440),paper=v[13*256+22];
+    const shade=paper===0xff004e99 ? .58 : paper===0xff001d56 ? .81 : 0;
+    if((shade||paper===0xffa5d8f7)&&v[13*256+230]===paper&&
+       v[166*256+32]===paper&&v[166*256+80]===paper&&v[167*256+210]===paper){
+      const old=controlFrames.get(player);
+      if(!shade){
+        if(old)old.set(p);else controlFrames.set(player,new Uint8ClampedArray(p));
+        return null;
+      }
+      if(old){
+        const prior=new Uint32Array(old.buffer);
+        let same=true;
+        for(const start of [24,176]){
+          for(let y=start;y<start+8&&same;y++)for(let i=y*256+32;i<y*256+224;i++){
+            if((v[i]===paper)!==(prior[i]===0xffa5d8f7)){same=false;break}
+          }
+        }
+        if(same)return {frame:old,shade};
+      }
+    }
+    controlFrames.delete(player);
+    return null;
+  }
+  eng.present=function(p,...rest){
+    const corrected=normalized(p),aligned=alignedFrame(corrected),fade=controlFade(this,aligned);
+    const frame=fade?.frame||aligned;
+    const value=present.call(this,frame,...rest);
+    if(corrected!==p||fade)queueMicrotask(()=>{
+      if(this.lastPixels!==frame||this.stopped||this.suspended)return;
+      const c=this.out;
+      c.save();c.fillStyle='rgba(0,3,13,'+(fade?.shade||.3)+')';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore();
+    });
+    return value;
+  };
   const normalPresent=inherited.present;
   inherited.present=function(p){
     if(!(this instanceof g.DBZSourceEnglish.EnglishPlayer))return normalPresent.call(this,p);
@@ -492,18 +741,23 @@
   proto.draw=function(ctx,pixels,w,h) {
     const mode=attempt('artwork',()=>paint(ctx,pixels,w,h));
     if(mode===undefined){first=true;base(ctx,pixels,w,h,false)}
-    // The English subtitle is already typeset in the HD menu heading.
-    const reader=mode==='menu'?{scan:p=>{
-      const {cells,blocks}=this.scan(p);
-      return {cells,blocks:blocks.filter(v=>v.kind!=='subtitle')};
-    }}:this;
-    const lines=mode==='title'?[]:write.call(reader,ctx,pixels,w,h);
+    if(mode==='title'||mode==='menu')return [];
+    if(mode?.startsWith('fade')){
+      ctx.save();ctx.fillStyle='rgba(0,0,0,'+(Number(mode.slice(-1))-6)*.31+')';
+      ctx.fillRect(0,0,w,h);ctx.restore();return [];
+    }
+    const lines=write.call(this,ctx,pixels,w,h);
+    attempt('hud',()=>g.DreamHDHud?.draw(ctx,pixels,w,h,lines));
+    if(mode==='story')return lines;
     if(attempt('cards',()=>g.DreamHDCards?.draw(ctx,pixels,w,h)))status.cards++;
     return lines;
   };
   // Replace matched thumbnails in the large-roster renderer before it composes
   // counters. Its native portraits are local 32x32 canvases, one per enemy type.
   const battle=g.DreamLargeBattle, thumbs=new WeakMap();
+  api.portrait=im=>assets.get(thumbs.get(im));
+  api.image=key=>assets.get(key);
+  api.want=asset;
   if(battle){
     const draw=battle.draw;
     battle.draw=function(ctx,p,w,h){
@@ -517,7 +771,7 @@
             for(const b of bytes)hash=Math.imul(hash^b,16777619);
             hash>>>=0;
             const match=rules.find(r=>r.pixelHash===hash&&r.region[2]===32&&r.region[3]===32);
-            thumbs.set(im,match?.image);
+            thumbs.set(im,match?.image||g.DreamHDLineup?.keyFor(im));
           });
           const key=thumbs.get(im),hd=assets.get(key);
           if(key&&!hd)asset(key);
